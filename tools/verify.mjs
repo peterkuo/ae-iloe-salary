@@ -9,6 +9,7 @@ import { isAllowedPreviewFile } from './preview.mjs';
 import { validateDirectoryNames } from './directory-names.mjs';
 
 const { messages, detectLanguage } = createRequire(import.meta.url)('../locales.js');
+const calc = createRequire(import.meta.url)('../calc.js');
 const read = file => readFileSync(file,'utf8').replaceAll('\r\n','\n');
 
 test('manual update instructions require a visible update control', () => {
@@ -19,17 +20,74 @@ test('manual update instructions require a visible update control', () => {
   assert.doesNotMatch(read('offline.html'), /data-text="(?:updates|browserUpdates|downloadHelp)"/);
 });
 
-test('18 languages, complete labels and primary language fallback', () => {
-  assert.equal(Object.keys(messages).length,18);
+test('(A)-class AE-only ar + en languages, complete labels and primary language fallback', () => {
+  assert.deepEqual(Object.keys(messages).sort(), ['ar', 'en']);
   for (const [lang, t] of Object.entries(messages)) {
-    assert.equal(detectLanguage([lang]),lang);
-    for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(),lang+' '+field);
-    for (const [,field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field],field);
+    assert.equal(detectLanguage([lang]), lang);
+    for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(), lang + ' ' + field);
+    for (const [, field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field], lang + ' ' + field);
   }
-  assert.equal(detectLanguage(['pl-PL','pt-BR']),'en');
-  assert.equal(detectLanguage(['zh-Hant-CN']),'zh-TW');
-  assert.equal(detectLanguage(['zh-Hans-HK']),'zh-CN');
-  assert.equal(detectLanguage([], 'fr-CA'),'fr');
+  assert.equal(detectLanguage(['ar-AE', 'en-US']), 'ar');
+  assert.equal(detectLanguage(['en-GB', 'ar']), 'en');
+  assert.equal(detectLanguage(['pl-PL', 'ar']), 'en');
+  assert.equal(detectLanguage(['zh-TW', 'ar']), 'en');
+  assert.equal(detectLanguage([], 'ar'), 'ar');
+});
+
+test('LAW_META, integer fils conservation, ILOE Cat A/B, EOS Art. 51 and 0% PIT', () => {
+  assert.equal(calc.LAW_META.region, 'AE');
+  assert.ok(calc.LAW_META.taxYear && calc.LAW_META.reviewDue && calc.LAW_META.officialUrl);
+  assert.equal(calc.isLawReviewDue(new Date('2026-12-28T00:00:00Z')), false);
+  assert.equal(calc.isLawReviewDue(new Date('2027-01-01T00:00:00Z')), true);
+
+  // Integer fils split exact conservation on awkward prime values
+  const split = calc.calculateSalarySplit({ splitMode: 'percent', grossAed: 18333.33, basicPct: 33.3, housingPct: 33.3 });
+  assert.equal(split.basicFils + split.housingFils + split.transportFils, split.grossFils);
+
+  // ILOE Category A (<= 16,000 Basic) vs Category B (> 16,000 Basic)
+  const catAExact = calc.calculateIloe(1_600_000, false);
+  assert.equal(catAExact.category, 'A');
+  assert.equal(catAExact.monthlyFils, 500);
+  assert.equal(catAExact.maxPayoutCapFils, 1_000_000);
+  const catAVat = calc.calculateIloe(1_600_000, true);
+  assert.equal(catAVat.monthlyFils, 525);
+
+  const catBJustOver = calc.calculateIloe(1_600_001, false);
+  assert.equal(catBJustOver.category, 'B');
+  assert.equal(catBJustOver.monthlyFils, 1000);
+  assert.equal(catBJustOver.maxPayoutCapFils, 2_000_000);
+  const catBVat = calc.calculateIloe(2_000_000, true);
+  assert.equal(catBVat.monthlyFils, 1050);
+
+  // EOS Gratuity Art. 51 (30-day month basis)
+  const eosUnder1 = calc.calculateEosGratuity(1_000_000, 0.9);
+  assert.equal(eosUnder1.eligible, false);
+  assert.equal(eosUnder1.gratuityFils, 0);
+
+  const eos5 = calc.calculateEosGratuity(1_000_000, 5);
+  assert.equal(eos5.gratuityFils, 3_500_000); // 5 * 21/30 = 3.5x basic
+
+  const eos7 = calc.calculateEosGratuity(1_000_000, 7);
+  assert.equal(eos7.gratuityFils, 5_500_000); // (105 + 60)/30 = 5.5x basic
+
+  const eosCapped = calc.calculateEosGratuity(1_000_000, 30);
+  assert.equal(eosCapped.capped, true);
+  assert.equal(eosCapped.gratuityFils, 24_000_000); // 2-year cap
+
+  // Date.UTC service years
+  const utcSvc = calc.calculateUtcServiceYears('2023-01-01', '2026-01-01', 10);
+  assert.equal(utcSvc.valid, true);
+  assert.equal(utcSvc.totalDays, 1096);
+  assert.equal(utcSvc.effectiveDays, 1086);
+
+  // 0% PIT comparison & boundary guards
+  const pit = calc.calculatePitComparison(1_800_000, 500, 25);
+  assert.equal(pit.uaeNetMonthlyFils, 1_799_500);
+  assert.equal(pit.benchmarkNetMonthlyFils, 1_350_000);
+  assert.equal(pit.monthlySavingsFils, 449_500);
+  const zeroEval = calc.evaluatePackage({ grossAed: -100, years: -2 });
+  assert.equal(zeroEval.split.grossFils, 0);
+  assert.equal(zeroEval.eos.gratuityFils, 0);
 });
 
 test('one portable file with same version and full license', () => {
@@ -107,9 +165,7 @@ test('Help distinguishes browser and installed updates from fixed offline files'
     assert.ok(t.updates.includes(t.checkUpdate) && t.downloadHelp.includes('HTML'));
     assert.ok(t.updates && t.browserUpdates && t.updates !== t.browserUpdates && t.fixedVersion.includes('HTML'));
   }
-  assert.equal(messages['zh-TW'].checkUpdate,'檢查更新並安裝');
   assert.match(page, /<dialog\b(?:(?!<\/dialog>)[\s\S])*id="update"/);
-  assert.match(messages['zh-TW'].fixedVersion, /即使連網也不會自動更新/);
 });
 
 test('a download keeps the blank HTML for the displayed release', async () => {
@@ -166,30 +222,30 @@ test('opening and worker replacement keep the installed release until a manual r
   assert.equal(installed,3);
 });
 
-test('only a click checks for updates and work in progress prevents a reload', async () => {
-  for (const busy of [false,true]) {
+test('only a click checks for updates and reloads only when dialog is open', async () => {
+  for (const dialogOpen of [true, false]) {
     let checks = 0, reloads = 0;
-    const hint = {dataset:{text:"browserUpdates"}};
-    const elements = {update:{}, updateStatus:{dataset:{}}, language:{addEventListener(){}},
-      trash:{disabled:!busy}, undo:{disabled:true}};
-    const document = {documentElement:{lang:'en'}, visibilityState:'visible',
-      getElementById:id => elements[id], querySelector:q => q==='[data-text="browserUpdates"]' ? hint : q==='dialog' ? {open:true} : null};
-    const active = {postMessage(message,[port]) {
-      assert.equal(message,'check-and-update');
+    const hint = { dataset: { text: 'browserUpdates' } };
+    const elements = { update: {}, updateStatus: { dataset: {} }, language: { addEventListener() {} } };
+    const document = { documentElement: { lang: 'en' }, visibilityState: 'visible',
+      getElementById: id => elements[id],
+      querySelector: q => q === '[data-text="browserUpdates"]' ? hint : q === 'dialog' ? { open: dialogOpen } : null };
+    const active = { postMessage(message, [port]) {
+      assert.equal(message, 'check-and-update');
       checks++;
       port.postMessage(10);
-    }};
-    const navigator = {standalone:true,serviceWorker:{controller:active,register:async () => ({}), ready:Promise.resolve({active})}};
-    runInNewContext(read('site.js'), {document, navigator, messages, RELEASE:'v009', count:busy ? 1 : 0,
-      matchLanguage:() => null, URLSearchParams, MessageChannel, setTimeout, clearTimeout,
-      location:{protocol:'https:', search:'', reload:() => reloads++}});
-    assert.equal(hint.dataset.text,'updates');
-    assert.equal(hint.textContent,messages.en.updates);
-    assert.equal(checks,0);
+    } };
+    const navigator = { standalone: true, serviceWorker: { controller: active, register: async () => ({}), ready: Promise.resolve({ active }) } };
+    runInNewContext(read('site.js'), { document, navigator, messages, RELEASE: 'v009',
+      matchLanguage: () => null, URLSearchParams, MessageChannel, setTimeout, clearTimeout,
+      location: { protocol: 'https:', search: '', reload: () => reloads++ } });
+    assert.equal(hint.dataset.text, 'updates');
+    assert.equal(hint.textContent, messages.en.updates);
+    assert.equal(checks, 0);
     await elements.update.onclick();
-    assert.equal(checks,1);
-    assert.equal(reloads,busy ? 0 : 1);
-    assert.equal(elements.updateStatus.textContent,messages.en.updated);
+    assert.equal(checks, 1);
+    assert.equal(reloads, dialogOpen ? 1 : 0);
+    assert.equal(elements.updateStatus.textContent, messages.en.updated);
   }
 });
 
@@ -200,13 +256,11 @@ test('reserve extra space below the top inset', () => {
   assert.match(css, /--top-gap:\s*[1-9]\d*px/);
 });
 
-test('localized public directory names', t => {
+test('localized public directory names cover all 18 languages', () => {
   const names = JSON.parse(read('tools/directory-names.json'));
-  assert.deepEqual(Object.keys(names).sort(), Object.keys(messages).sort());
-  if (Object.values(names).every(name => name === '')) {
-    return t.skip('Starter only. Fill all 18 names in tools/directory-names.json before publishing.');
-  }
-  validateDirectoryNames(names);
+  assert.deepEqual(Object.keys(names).sort(),
+    'en zh-TW zh-CN ja ko es pt fr de it ru tr ar hi bn id vi th'.split(' ').sort());
+  validateDirectoryNames(names, 'ae-iloe-salary');
 });
 
 test('browser launches advance independently from installed windows, including offline retries',async()=>{
