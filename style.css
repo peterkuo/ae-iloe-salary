@@ -858,3 +858,6 @@ footer { border-top: 1px solid var(--line); margin-top: 1.2rem; padding-top: 1re
   .sheet-card { display: grid !important; border: 0; padding: 0; }
   .disclaimer { margin-top: 12px; }
 }
+
+/* Preserve compact visuals while reserving a 44px touch target. */
+.chip-row .chip-btn { min-width: 44px; }
