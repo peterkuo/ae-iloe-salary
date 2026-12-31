@@ -1,0 +1,69 @@
+{
+  "version": "1.1.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "AE-AED-BASIC: Strict non-negative AED monthly salary parser (0.00..500000.00, 2 decimal places / fils, ungrouped, unsigned)",
+      "regional": true
+    },
+    "monthlyBasicField": {
+      "kind": "field",
+      "basis": "6-month average monthly basic salary in AED (0.00..500000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "monthlyAllowancesField": {
+      "kind": "field",
+      "basis": "Monthly housing/transport allowances in AED (0.00..500000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "subscribedMonthsField": {
+      "kind": "field",
+      "basis": "Continuous subscribed ILOE months (integer 0..120; >=12 required for benefit)",
+      "regional": true
+    },
+    "involuntaryTerminationField": {
+      "kind": "field",
+      "basis": "Involuntary termination enum (true / false)",
+      "regional": true
+    },
+    "includeVatField": {
+      "kind": "field",
+      "basis": "Include 5% UAE VAT on ILOE premium (true / false, default true)",
+      "regional": true
+    },
+    "claimMonthsField": {
+      "kind": "field",
+      "basis": "Claim duration in consecutive months (integer 1..3)",
+      "regional": true
+    },
+    "categoryABCliff": {
+      "kind": "boundary",
+      "basis": "ILOE Category A/B threshold at AED 16,000.00 basic: <=16,000.00 is Cat A (AED 63.00/yr incl. 5% VAT); >16,000.00 is Cat B (AED 126.00/yr incl. 5% VAT)",
+      "regional": true
+    },
+    "subscriptionEligibilityCliff": {
+      "kind": "boundary",
+      "basis": "MOHRE 12-month continuous subscription cliff: 11 months -> AED 0.00 ineligible; >=12 months -> 60% basic (AED 9,000.00/mo)",
+      "regional": true
+    }
+  }
+}

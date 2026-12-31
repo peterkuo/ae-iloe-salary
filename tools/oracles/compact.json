@@ -1,0 +1,145 @@
+{
+  "appId": "ae-iloe-salary",
+  "defaultEvaluationDate": "2026-06-01",
+  "defaults": {
+    "monthlyBasicSalaryAed": "15000.00",
+    "monthlyAllowancesAed": "5000.00",
+    "subscribedMonths": "12",
+    "involuntaryTermination": "true",
+    "includeVat": "true",
+    "claimMonths": "3"
+  },
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "grouped": [
+        "15,000.00",
+        null
+      ],
+      "min": "0",
+      "max": "50000000",
+      "extra": [
+        ["0", 0],
+        ["10000", 1000000],
+        ["16000.00", 1600000],
+        ["25000.50", 2500050],
+        ["-1.00", null],
+        ["15000.123", null]
+      ],
+      "basis": "AE-AED-BASIC: Strict non-negative AED monthly salary parser (0.00..500000.00, 2 decimal places / fils, ungrouped, unsigned)"
+    },
+    "fields": {
+      "monthlyBasicField": {
+        "field": "monthlyBasicSalaryAed",
+        "outputId": "monthlyBenefitAed",
+        "evaluationDate": "2026-06-01",
+        "valid": ["10000.00", 600000],
+        "cases": [["", null], ["-1.00", null], ["500000.01", null], ["15,000.00", null], ["15000.123", null]],
+        "basis": "6-month average monthly basic salary in AED (0.00..500000.00, ungrouped, <=2dp)"
+      },
+      "monthlyAllowancesField": {
+        "field": "monthlyAllowancesAed",
+        "outputId": "monthlyGrossPackageAed",
+        "evaluationDate": "2026-06-01",
+        "valid": ["8000.00", 2300000],
+        "cases": [["", null], ["-10.00", null], ["500000.01", null], ["5,000.00", null]],
+        "basis": "Monthly housing/transport allowances in AED (0.00..500000.00, ungrouped, <=2dp)"
+      },
+      "subscribedMonthsField": {
+        "field": "subscribedMonths",
+        "outputId": "monthlyBenefitAed",
+        "evaluationDate": "2026-06-01",
+        "valid": ["11", 0],
+        "cases": [["", null], ["-1", null], ["121", null], ["11.5", null]],
+        "basis": "Continuous subscribed ILOE months (integer 0..120; >=12 required for benefit)"
+      },
+      "involuntaryTerminationField": {
+        "field": "involuntaryTermination",
+        "outputId": "monthlyBenefitAed",
+        "evaluationDate": "2026-06-01",
+        "valid": ["false", 0],
+        "cases": [["", null], ["yes", null], ["1", null]],
+        "basis": "Involuntary termination enum (true / false)"
+      },
+      "includeVatField": {
+        "field": "includeVat",
+        "outputId": "annualPremiumAed",
+        "evaluationDate": "2026-06-01",
+        "valid": ["false", 6000],
+        "cases": [["", null], ["yes", null], ["0", null]],
+        "basis": "Include 5% UAE VAT on ILOE premium (true / false, default true)"
+      },
+      "claimMonthsField": {
+        "field": "claimMonths",
+        "outputId": "claimTotalBenefitAed",
+        "evaluationDate": "2026-06-01",
+        "valid": ["2", 1800000],
+        "cases": [["", null], ["0", null], ["4", null], ["2.5", null]],
+        "basis": "Claim duration in consecutive months (integer 1..3)"
+      }
+    },
+    "boundaries": {
+      "categoryABCliff": {
+        "field": "monthlyBasicSalaryAed",
+        "outputId": "annualPremiumAed",
+        "evaluationDate": "2026-06-01",
+        "before": ["15999.99", 6300],
+        "at": ["16000.00", 6300],
+        "after": ["16000.01", 12600],
+        "basis": "ILOE Category A/B threshold at AED 16,000.00 basic: <=16,000.00 is Cat A (AED 63.00/yr incl. 5% VAT); >16,000.00 is Cat B (AED 126.00/yr incl. 5% VAT)"
+      },
+      "subscriptionEligibilityCliff": {
+        "field": "subscribedMonths",
+        "outputId": "monthlyBenefitAed",
+        "evaluationDate": "2026-06-01",
+        "before": ["11", 0],
+        "at": ["12", 900000],
+        "after": ["13", 900000],
+        "basis": "MOHRE 12-month continuous subscription cliff: 11 months -> AED 0.00 ineligible; >=12 months -> 60% basic (AED 9,000.00/mo)"
+      }
+    }
+  },
+  "cases": [
+    ["O01", "Default: Cat A AED 15,000 basic + AED 5,000 allowances, 12m, VAT incl.", {}, {"categoryCode": 1, "isCategoryB": false, "monthlyPremiumExclVatAed": 500, "monthlyVatAed": 25, "monthlyPremiumAed": 525, "annualPremiumExclVatAed": 6000, "annualVatAed": 300, "annualPremiumAed": 6300, "monthlyBenefitCapAed": 1000000, "isEligible": true, "isBenefitCapped": false, "monthlyBenefitAed": 900000, "claimTotalBenefitAed": 2700000, "max3MonthTotalAed": 2700000, "monthlyGrossPackageAed": 2000000, "uaeMonthlyNetAfterIloeAed": 1999475}, "Cat A <=16k: 5+0.25=5.25/mo, 63/yr; 60%*15k=9k/mo, 27k/3m; net=20000-5.25=19994.75"],
+    ["O02", "LAW-SPEC Case 1: Cat A AED 10,000 basic, 12m, VAT incl.", {"monthlyBasicSalaryAed": "10000.00", "monthlyAllowancesAed": "0.00"}, {"categoryCode": 1, "isCategoryB": false, "monthlyPremiumAed": 525, "annualPremiumAed": 6300, "isEligible": true, "monthlyBenefitAed": 600000, "max3MonthTotalAed": 1800000, "uaeMonthlyNetAfterIloeAed": 999475}, "10k<=16k Cat A: 63/yr incl VAT; 60%*10k=6k/mo; 3m=18k"],
+    ["O03", "LAW-SPEC Case 2 CLIFF: Cat A exact AED 16,000.00 basic", {"monthlyBasicSalaryAed": "16000.00", "monthlyAllowancesAed": "0.00"}, {"categoryCode": 1, "isCategoryB": false, "monthlyPremiumAed": 525, "annualPremiumAed": 6300, "monthlyBenefitCapAed": 1000000, "isEligible": true, "isBenefitCapped": false, "monthlyBenefitAed": 960000, "max3MonthTotalAed": 2880000}, "Exact 16,000.00 is Cat A (AED 63/yr); 60%*16k=9,600/mo <= 10k cap"],
+    ["O04", "CLIFF: Cat A just below boundary AED 15,999.99 basic", {"monthlyBasicSalaryAed": "15999.99", "monthlyAllowancesAed": "0.00"}, {"categoryCode": 1, "isCategoryB": false, "annualPremiumAed": 6300, "monthlyBenefitAed": 959999, "max3MonthTotalAed": 2879997}, "1599999*0.60=959999.4 -> 959999 fils (AED 9,599.99); 3m=28799.97"],
+    ["O05", "CLIFF: Cat B just above boundary AED 16,000.01 basic", {"monthlyBasicSalaryAed": "16000.01", "monthlyAllowancesAed": "0.00"}, {"categoryCode": 2, "isCategoryB": true, "monthlyPremiumExclVatAed": 1000, "monthlyVatAed": 50, "monthlyPremiumAed": 1050, "annualPremiumAed": 12600, "monthlyBenefitCapAed": 2000000, "monthlyBenefitAed": 960001, "max3MonthTotalAed": 2880003}, "16000.01 > 16000 -> Cat B (AED 126/yr); 1600001*0.60=960000.6 -> 960001 fils"],
+    ["O06", "LAW-SPEC Case 3: Cat B AED 25,000.00 basic, VAT incl.", {"monthlyBasicSalaryAed": "25000.00", "monthlyAllowancesAed": "10000.00"}, {"categoryCode": 2, "isCategoryB": true, "monthlyPremiumAed": 1050, "annualPremiumAed": 12600, "monthlyBenefitCapAed": 2000000, "isEligible": true, "isBenefitCapped": false, "monthlyBenefitAed": 1500000, "max3MonthTotalAed": 4500000, "monthlyGrossPackageAed": 3500000, "uaeMonthlyNetAfterIloeAed": 3498950}, "Cat B: 10.50/mo, 126/yr; 60%*25k=15k/mo; 3m=45k; net=35000-10.50=34989.50"],
+    ["O07", "LAW-SPEC Case 4: Cat B capped AED 40,000.00 basic", {"monthlyBasicSalaryAed": "40000.00", "monthlyAllowancesAed": "15000.00"}, {"categoryCode": 2, "isCategoryB": true, "annualPremiumAed": 12600, "monthlyBenefitCapAed": 2000000, "isEligible": true, "isBenefitCapped": true, "monthlyBenefitAed": 2000000, "max3MonthTotalAed": 6000000, "uaeMonthlyNetAfterIloeAed": 5498950}, "60%*40k=24k capped at 20k/mo; 3m=60k"],
+    ["O08", "LAW-SPEC Case 5 CLIFF: Ineligible 11 months subscribed (AED 20,000 basic)", {"monthlyBasicSalaryAed": "20000.00", "subscribedMonths": "11"}, {"categoryCode": 2, "annualPremiumAed": 12600, "isEligible": false, "isBenefitCapped": false, "monthlyBenefitAed": 0, "claimTotalBenefitAed": 0, "max3MonthTotalAed": 0}, "11 < 12 months subscribed -> ineligible, AED 0 benefit"],
+    ["O09", "CLIFF: Eligible exact 12 months subscribed (AED 20,000 basic)", {"monthlyBasicSalaryAed": "20000.00", "subscribedMonths": "12"}, {"categoryCode": 2, "annualPremiumAed": 12600, "isEligible": true, "monthlyBenefitAed": 1200000, "max3MonthTotalAed": 3600000}, "12 >= 12 months -> eligible, 60%*20k=12k/mo, 3m=36k"],
+    ["O10", "Ineligible: Voluntary resignation / disciplinary dismissal (24m subscribed)", {"monthlyBasicSalaryAed": "20000.00", "subscribedMonths": "24", "involuntaryTermination": "false"}, {"categoryCode": 2, "annualPremiumAed": 12600, "isEligible": false, "isBenefitCapped": false, "monthlyBenefitAed": 0, "claimTotalBenefitAed": 0, "max3MonthTotalAed": 0}, "involuntaryTermination=false -> AED 0 benefit even with 24m subscription"],
+    ["O11", "Ineligible: Both < 12m (6m) AND resignation", {"monthlyBasicSalaryAed": "12000.00", "subscribedMonths": "6", "involuntaryTermination": "false"}, {"categoryCode": 1, "annualPremiumAed": 6300, "isEligible": false, "monthlyBenefitAed": 0, "max3MonthTotalAed": 0}, "Both eligibility conditions fail -> AED 0"],
+    ["O12", "Ineligible: 0 months subscribed", {"monthlyBasicSalaryAed": "15000.00", "subscribedMonths": "0"}, {"categoryCode": 1, "isEligible": false, "monthlyBenefitAed": 0, "max3MonthTotalAed": 0}, "0 months subscribed -> ineligible"],
+    ["O13", "Cat A VAT excluded option: AED 5.00/mo, AED 60.00/yr", {"monthlyBasicSalaryAed": "10000.00", "monthlyAllowancesAed": "2000.00", "includeVat": "false"}, {"categoryCode": 1, "monthlyPremiumExclVatAed": 500, "monthlyVatAed": 0, "monthlyPremiumAed": 500, "annualPremiumExclVatAed": 6000, "annualVatAed": 0, "annualPremiumAed": 6000, "uaeMonthlyNetAfterIloeAed": 1199500}, "includeVat=false -> AED 5/mo, AED 60/yr; net=12000-5=11995"],
+    ["O14", "Cat B VAT excluded option: AED 10.00/mo, AED 120.00/yr", {"monthlyBasicSalaryAed": "25000.00", "monthlyAllowancesAed": "5000.00", "includeVat": "false"}, {"categoryCode": 2, "monthlyPremiumExclVatAed": 1000, "monthlyVatAed": 0, "monthlyPremiumAed": 1000, "annualPremiumExclVatAed": 12000, "annualVatAed": 0, "annualPremiumAed": 12000, "uaeMonthlyNetAfterIloeAed": 2999000}, "includeVat=false -> AED 10/mo, AED 120/yr; net=30000-10=29990"],
+    ["O15", "Claim duration 1 month (AED 15,000 basic)", {"claimMonths": "1"}, {"monthlyBenefitAed": 900000, "claimTotalBenefitAed": 900000, "max3MonthTotalAed": 2700000}, "1 month claim = 9,000; max 3m still 27,000"],
+    ["O16", "Claim duration 2 months (AED 15,000 basic)", {"claimMonths": "2"}, {"monthlyBenefitAed": 900000, "claimTotalBenefitAed": 1800000, "max3MonthTotalAed": 2700000}, "2 months claim = 18,000; max 3m still 27,000"],
+    ["O17", "Claim duration 2 months on Cat B capped (AED 50,000 basic)", {"monthlyBasicSalaryAed": "50000.00", "claimMonths": "2"}, {"isBenefitCapped": true, "monthlyBenefitAed": 2000000, "claimTotalBenefitAed": 4000000, "max3MonthTotalAed": 6000000}, "Capped 20k/mo * 2m = 40,000; max 3m = 60,000"],
+    ["O18", "Cat B cap boundary below: AED 33,333.32 basic -> 60% = AED 19,999.99 (uncapped)", {"monthlyBasicSalaryAed": "33333.32"}, {"categoryCode": 2, "isBenefitCapped": false, "monthlyBenefitAed": 1999999, "max3MonthTotalAed": 5999997}, "3333332*0.60=1999999.2 -> 1999999 fils < 2000000 cap"],
+    ["O19", "Cat B cap boundary exact: AED 33,333.33 basic -> 60% = AED 20,000.00 (exact cap, not exceeded)", {"monthlyBasicSalaryAed": "33333.33"}, {"categoryCode": 2, "isBenefitCapped": false, "monthlyBenefitAed": 2000000, "max3MonthTotalAed": 6000000}, "3333333*0.60=1999999.8 -> 2000000 fils == cap"],
+    ["O20", "Cat B cap boundary exceeded: AED 33,333.35 basic -> 60% = AED 20,000.01 capped at 20,000.00", {"monthlyBasicSalaryAed": "33333.35"}, {"categoryCode": 2, "isBenefitCapped": true, "monthlyBenefitAed": 2000000, "max3MonthTotalAed": 6000000}, "3333335*0.60=2000001 > 2000000 -> capped at 20,000.00"],
+    ["O21", "High allowances do NOT trigger Cat B: AED 10,000 basic + AED 30,000 allowances", {"monthlyBasicSalaryAed": "10000.00", "monthlyAllowancesAed": "30000.00"}, {"categoryCode": 1, "isCategoryB": false, "annualPremiumAed": 6300, "monthlyBenefitAed": 600000, "monthlyGrossPackageAed": 4000000, "uaeMonthlyNetAfterIloeAed": 3999475}, "Allowances excluded from ILOE tier & 60% benefit -> Cat A, benefit 6,000/mo"],
+    ["O22", "Low salary worker: AED 3,000 basic + AED 1,500 allowances", {"monthlyBasicSalaryAed": "3000.00", "monthlyAllowancesAed": "1500.00"}, {"categoryCode": 1, "monthlyPremiumAed": 525, "annualPremiumAed": 6300, "monthlyBenefitAed": 180000, "max3MonthTotalAed": 540000, "monthlyGrossPackageAed": 450000, "uaeMonthlyNetAfterIloeAed": 449475}, "60%*3000=1800/mo; 3m=5400; net=4500-5.25=4494.75"],
+    ["O23", "Entry salary: AED 5,000 basic + AED 2,000 allowances", {"monthlyBasicSalaryAed": "5000.00", "monthlyAllowancesAed": "2000.00"}, {"categoryCode": 1, "annualPremiumAed": 6300, "monthlyBenefitAed": 300000, "max3MonthTotalAed": 900000, "uaeMonthlyNetAfterIloeAed": 699475}, "60%*5000=3000/mo; 3m=9000"],
+    ["O24", "Mid-level Cat A: AED 12,500.50 basic (HALF_UP fils check)", {"monthlyBasicSalaryAed": "12500.50", "monthlyAllowancesAed": "2500.50"}, {"categoryCode": 1, "monthlyBenefitAed": 750030, "max3MonthTotalAed": 2250090, "monthlyGrossPackageAed": 1500100, "uaeMonthlyNetAfterIloeAed": 1499575}, "1250050*0.60=750030 fils (AED 7,500.30); gross=15001.00; net=14995.75"],
+    ["O25", "HALF_UP rounding check: AED 12,500.05 basic -> 60% = AED 7,500.03", {"monthlyBasicSalaryAed": "12500.05", "monthlyAllowancesAed": "0.00"}, {"categoryCode": 1, "monthlyBenefitAed": 750003, "max3MonthTotalAed": 2250009}, "1250005*60/100=750003 exact"],
+    ["O26", "HALF_UP half-fils check: AED 10,000.01 basic -> 60% = 600000.6 -> AED 6,000.01", {"monthlyBasicSalaryAed": "10000.01", "monthlyAllowancesAed": "0.00"}, {"categoryCode": 1, "monthlyBenefitAed": 600001, "max3MonthTotalAed": 1800003}, "1000001*60/100=600000.6 -> HALF_UP 600001 fils"],
+    ["O27", "Cat B mid-tier: AED 18,000 basic + AED 12,000 allowances", {"monthlyBasicSalaryAed": "18000.00", "monthlyAllowancesAed": "12000.00"}, {"categoryCode": 2, "annualPremiumAed": 12600, "monthlyBenefitAed": 1080000, "max3MonthTotalAed": 3240000, "monthlyGrossPackageAed": 3000000, "uaeMonthlyNetAfterIloeAed": 2998950}, "60%*18k=10.8k/mo; 3m=32.4k"],
+    ["O28", "Cat B senior: AED 30,000 basic + AED 20,000 allowances, 60m subscribed", {"monthlyBasicSalaryAed": "30000.00", "monthlyAllowancesAed": "20000.00", "subscribedMonths": "60"}, {"categoryCode": 2, "isEligible": true, "isBenefitCapped": false, "monthlyBenefitAed": 1800000, "max3MonthTotalAed": 5400000, "uaeMonthlyNetAfterIloeAed": 4998950}, "60%*30k=18k/mo <= 20k cap; 3m=54k"],
+    ["O29", "Capped salary but ineligible (<12m): AED 40,000 basic, 11m subscribed -> isBenefitCapped=false, benefit=0", {"monthlyBasicSalaryAed": "40000.00", "subscribedMonths": "11"}, {"categoryCode": 2, "isEligible": false, "isBenefitCapped": false, "monthlyBenefitAed": 0, "max3MonthTotalAed": 0}, "Ineligible -> 0 benefit and isBenefitCapped=false"],
+    ["O30", "ZERO BOUNDARY: AED 0.00 basic & AED 0.00 allowances -> net floors at 0, benefit 0", {"monthlyBasicSalaryAed": "0.00", "monthlyAllowancesAed": "0.00"}, {"categoryCode": 1, "monthlyPremiumAed": 525, "annualPremiumAed": 6300, "monthlyBenefitAed": 0, "max3MonthTotalAed": 0, "monthlyGrossPackageAed": 0, "uaeMonthlyNetAfterIloeAed": 0}, "Zero salary -> Cat A premium 5.25, net floored at 0.00, benefit 0.00"],
+    ["O31", "MAX BOUNDARY: AED 500,000.00 basic + AED 500,000.00 allowances, 120m subscribed", {"monthlyBasicSalaryAed": "500000.00", "monthlyAllowancesAed": "500000.00", "subscribedMonths": "120"}, {"categoryCode": 2, "annualPremiumAed": 12600, "isEligible": true, "isBenefitCapped": true, "monthlyBenefitAed": 2000000, "max3MonthTotalAed": 6000000, "monthlyGrossPackageAed": 100000000, "uaeMonthlyNetAfterIloeAed": 99998950}, "Max input boundary: capped at 20k/mo, gross=1,000,000, net=999,989.50"],
+    ["O32", "Small salary below premium: AED 3.00 basic + AED 0.00 allowances -> net floored at 0", {"monthlyBasicSalaryAed": "3.00", "monthlyAllowancesAed": "0.00"}, {"categoryCode": 1, "monthlyPremiumAed": 525, "monthlyBenefitAed": 180, "uaeMonthlyNetAfterIloeAed": 0}, "3.00 - 5.25 < 0 -> net floored at 0.00; 60%*3=1.80"],
+    ["O33", "WINDOW START 2023-01-01: Default Cat A AED 15,000 basic", {}, {"categoryCode": 1, "annualPremiumAed": 6300, "monthlyBenefitAed": 900000, "max3MonthTotalAed": 2700000}, "ILOE scheme effective start 2023-01-01 active", "2023-01-01", "boundary"],
+    ["O34", "WINDOW END 2026-12-31: Default Cat A AED 15,000 basic", {}, {"categoryCode": 1, "annualPremiumAed": 6300, "monthlyBenefitAed": 900000, "max3MonthTotalAed": 2700000}, "Active law window end 2026-12-31 active", "2026-12-31", "boundary"]
+  ]
+}

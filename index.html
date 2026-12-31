@@ -4,476 +4,226 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="UAE salary package breakdown (Basic vs Housing/Transport), mandatory ILOE unemployment insurance (Cat A/B), End-of-Service (EOS) gratuity, and 0% PIT comparison offline.">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="description" content="Calculate UAE ILOE mandatory unemployment insurance (Category A AED 63/yr &amp; Category B AED 126/yr incl. 5% VAT), 60% basic salary benefit caps (AED 10k/20k/mo up to 3 months), 12-month eligibility cliff, and 0% PIT take-home offline.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="UAE Salary Split &amp; ILOE">
-  <meta property="og:description" content="Calculate UAE Basic vs allowance ratio impact on EOS gratuity, mandatory ILOE (AED 5/10), and 0% PIT comparison offline.">
-  <title>UAE Salary Split &amp; ILOE</title>
+  <meta property="og:title" content="UAE ILOE Unemployment Insurance &amp; Salary Calculator (2026)">
+  <meta property="og:description" content="Offline calculator for UAE ILOE Category A/B premiums (incl. 5% VAT), 60% basic salary benefit caps, 12-month qualifying subscription rule, and 0% PIT net salary.">
+  <title>UAE ILOE Unemployment Insurance &amp; Salary Calculator (2026)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://taione.goatcounter.com; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/app-192.png">
+  <link rel="icon" href="./icons/app-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-shell.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
-  <script defer src="./versions.js"></script>
   <!-- /web:head -->
 </head>
 <body>
-  <main>
+  <a class="skip-link" href="#main" data-text="skipToMain">Skip to calculator</a>
+  <main id="main">
     <header class="topbar">
       <div class="brand">
         <div class="title-row">
-          <strong id="appTitle" data-text="appTitle">UAE Salary Split &amp; ILOE</strong>
-          <span class="region-badge" data-text="regionBadge">UAE · AE</span>
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <path d="M12 5.5l5.5 2.4v4.4c0 3.3-2.3 5.6-5.5 6.7-3.2-1.1-5.5-3.4-5.5-6.7V7.9L12 5.5z" fill="none"></path>
+            <path d="M9.5 12.2l1.8 1.8 3.4-3.6" fill="none"></path>
+          </svg>
+          <strong data-text="appName">UAE ILOE &amp; Salary 2026</strong>
         </div>
-        <span class="ver-wrap" dir="ltr">
-          <small id="version"></small>
-          <small class="beta-tag">· Beta</small>
-          <small class="byline">by TaiOne</small>
-        </span>
+        <span class="sub" data-text="appSub">MOHRE Decree-Law 13/2022 · Cat A AED 63/yr · Cat B AED 126/yr · 60% Basic Cap</span>
       </div>
-      <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      <div class="top-actions">
+        <label class="sr-only" for="langSelect" data-text="langLabel">Language</label>
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="en" selected>EN</option>
+          <option value="ar">العربية</option>
+          <option value="zh-TW">繁體中文</option>
+        </select>
+        <a id="offline" class="btn-ghost" href="./offline.html" download="ae-iloe-salary-offline.html" data-text="offlineSave" data-title="offlineTitle">Offline version</a>
+        <button id="aboutBtn" type="button" class="btn-ghost" data-text="about">About</button>
+      </div>
     </header>
 
-    <div id="lawReviewBanner" class="law-banner" role="status" hidden>
-      <svg class="banner-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3L2 20h20L12 3z"/><path d="M12 9v5"/><circle cx="12" cy="17.2" r="0.8" fill="currentColor"/></svg>
-      <span id="lawReviewText"></span>
+    <div class="law-banner" role="note">
+      <span class="law-pill" data-text="lawBadge">ILOE UAE: Cat A ≤16k (AED 63/yr incl. 5% VAT, cap 10k) · Cat B &gt;16k (AED 126/yr, cap 20k) · ≥12m &amp; Involuntary</span>
     </div>
 
-    <nav class="tabs" role="tablist" aria-label="Sections">
-      <button id="tabPackage" type="button" role="tab" aria-selected="true" aria-controls="panelInputs" data-text="tabPackage">Salary Split</button>
-      <button id="tabBreakdown" type="button" role="tab" aria-selected="false" aria-controls="panelResults" data-text="tabBreakdown">ILOE &amp; EOS</button>
-      <button id="tabCompare" type="button" role="tab" aria-selected="false" aria-controls="panelSheet" data-text="tabCompare">0% PIT &amp; A4</button>
-    </nav>
+    <div id="alertHost" class="alert-host" aria-live="polite"></div>
 
-    <div class="workspace">
-      <section id="panelInputs" class="panel is-active left-col" aria-labelledby="tabPackage">
-        <div id="mobileHeroStrip" class="card mobile-hero-strip" aria-live="polite">
-          <div class="mh-col">
-            <span class="mh-label" data-text="mobileHeroNetLabel">UAE Net / mo</span>
-            <strong id="mhNetVal" class="num" dir="ltr">AED 17,990</strong>
+    <section class="mobile-summary-strip" aria-label="ILOE Summary">
+      <div class="ms-item"><span data-text="msBenefit">Monthly Benefit</span><strong id="msBenefitVal">AED 9,000.00</strong></div>
+      <div class="ms-item"><span data-text="msAnnual">Annual ILOE</span><strong id="msAnnualVal">AED 63.00</strong></div>
+      <div class="ms-item"><span data-text="msMax3m">Max 3-Mo Total</span><strong id="msMax3mVal">AED 27,000.00</strong></div>
+    </section>
+
+    <div class="calc-grid">
+      <section class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="section-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">Basic Salary, Subscription &amp; Claim (2026)</h1>
+          <button id="resetBtn" type="button" class="btn-sm" data-text="resetBtn">Reset</button>
+        </div>
+
+        <div class="preset-row" role="group" aria-label="Quick scenarios">
+          <button type="button" class="chip" data-preset="catA10k" data-text="presetCatA10k">Cat A · 10k Basic</button>
+          <button type="button" class="chip" data-preset="catABoundary" data-text="presetCatABoundary">Cat A · 16k Cliff</button>
+          <button type="button" class="chip" data-preset="catB25k" data-text="presetCatB25k">Cat B · 25k Basic</button>
+          <button type="button" class="chip" data-preset="catBCapped" data-text="presetCatBCapped">Cat B · 40k Cap</button>
+        </div>
+
+        <div class="fields-grid">
+          <div class="field">
+            <label for="monthlyBasicSalaryAed" data-text="lblBasic">Monthly Basic Salary (AED)</label>
+            <input id="monthlyBasicSalaryAed" name="monthlyBasicSalaryAed" type="text" inputmode="decimal" autocomplete="off" value="15000.00">
+            <small class="hint" data-text="hintBasic">6-month avg basic salary (0–500,000 AED, ungrouped). Allowances excluded from ILOE tier &amp; 60% benefit.</small>
           </div>
-          <div class="mh-col">
-            <span id="mhIloePill" class="cat-pill is-cat-b">Cat B · AED 10</span>
+          <div class="field">
+            <label for="monthlyAllowancesAed" data-text="lblAllowances">Monthly Allowances (AED)</label>
+            <input id="monthlyAllowancesAed" name="monthlyAllowancesAed" type="text" inputmode="decimal" autocomplete="off" value="5000.00">
+            <small class="hint" data-text="hintAllowances">Housing, transport &amp; other allowances (0–500,000 AED). Included in gross package &amp; 0% PIT take-home.</small>
           </div>
-          <div class="mh-col">
-            <span class="mh-label" data-text="mobileHeroEosLabel">EOS Gratuity</span>
-            <strong id="mhEosVal" class="num" dir="ltr">AED 18,900</strong>
+          <div class="field">
+            <label for="subscribedMonths" data-text="lblSubscribedMonths">Subscribed Months (0–120)</label>
+            <input id="subscribedMonths" name="subscribedMonths" type="text" inputmode="numeric" autocomplete="off" value="12">
+            <small class="hint" data-text="hintSubscribedMonths">Continuous months subscribed to ILOE. Minimum 12 continuous months required to claim benefit.</small>
+          </div>
+          <div class="field">
+            <label for="claimMonths" data-text="lblClaimMonths">Claim Duration (1–3 mo)</label>
+            <input id="claimMonths" name="claimMonths" type="text" inputmode="numeric" autocomplete="off" value="3">
+            <small class="hint" data-text="hintClaimMonths">Consecutive unemployed months claimed (statutory maximum 3 months per claim).</small>
+          </div>
+          <div class="field field-wide">
+            <label for="involuntaryTermination" data-text="lblInvoluntary">Termination Reason</label>
+            <select id="involuntaryTermination" name="involuntaryTermination">
+              <option value="true" data-text="optInvoluntaryYes" selected>Involuntary job loss</option>
+              <option value="false" data-text="optInvoluntaryNo">Resignation / dismissal</option>
+            </select>
+            <small class="hint" data-text="hintInvoluntary">Resignation or disciplinary dismissal under UAE Labour Law is ineligible (AED 0.00 benefit).</small>
+          </div>
+          <div class="field field-wide">
+            <label for="includeVat" data-text="lblIncludeVat">5% UAE VAT on Premium</label>
+            <select id="includeVat" name="includeVat">
+              <option value="true" data-text="optVatYes" selected>Include 5% VAT (default)</option>
+              <option value="false" data-text="optVatNo">Exclude VAT (base rate)</option>
+            </select>
+            <small class="hint" data-text="hintIncludeVat">Standard ILOE billing includes 5% UAE VAT: AED 5.25/mo (AED 63/yr) Cat A; AED 10.50/mo (AED 126/yr) Cat B.</small>
           </div>
         </div>
 
-        <div class="card inputs-card">
-          <div class="card-head">
-            <h1 class="card-title" data-text="inputCardTitle">Compensation Package</h1>
-            <div class="seg-pair" role="group" aria-label="Split input mode">
-              <button id="modePercentBtn" type="button" class="seg-btn" aria-pressed="true" data-text="splitModePercent">% Split</button>
-              <button id="modeExactBtn" type="button" class="seg-btn" aria-pressed="false" data-text="splitModeExact">Exact AED</button>
-            </div>
-          </div>
-
-          <div id="percentInputs" class="field-stack">
-            <div class="field">
-              <label for="grossInput" data-text="grossLabel">Monthly Gross Package (AED)</label>
-              <div class="input-box">
-                <span class="unit-prefix" dir="ltr">AED</span>
-                <input id="grossInput" type="number" inputmode="decimal" size="1" min="0" max="1000000" step="500" value="18000" dir="ltr">
-              </div>
-              <div class="chip-row" role="group" aria-label="Gross presets">
-                <button type="button" class="chip-btn" data-gross="10000">10k</button>
-                <button type="button" class="chip-btn" data-gross="15000">15k</button>
-                <button type="button" class="chip-btn" data-gross="18000">18k</button>
-                <button type="button" class="chip-btn" data-gross="25000">25k</button>
-                <button type="button" class="chip-btn" data-gross="40000">40k</button>
-              </div>
-            </div>
-
-            <div class="split-sliders">
-              <div class="field">
-                <div class="label-row">
-                  <label for="basicPctInput" data-text="basicPctLabel">Basic Ratio (%)</label>
-                  <strong id="basicAedBadge" class="num muted-strong" dir="ltr">AED 9,000</strong>
-                </div>
-                <div class="range-num-row">
-                  <input id="basicRange" type="range" size="1" min="10" max="100" step="1" value="50" aria-label="Basic ratio slider">
-                  <div class="input-box compact-box">
-                    <input id="basicPctInput" type="number" inputmode="decimal" size="1" min="0" max="100" step="1" value="50" dir="ltr">
-                    <span class="unit-suffix" dir="ltr">%</span>
-                  </div>
-                </div>
-                <div class="chip-row" role="group" aria-label="Basic ratio presets">
-                  <button type="button" class="chip-btn" data-basic-pct="40">40%</button>
-                  <button type="button" class="chip-btn" data-basic-pct="50">50%</button>
-                  <button type="button" class="chip-btn" data-basic-pct="60">60%</button>
-                  <button type="button" class="chip-btn" data-basic-pct="70">70%</button>
-                </div>
-              </div>
-
-              <div class="two-col-mini">
-                <div class="field">
-                  <div class="label-row">
-                    <label for="housingPctInput" data-text="housingPctLabel">Housing (%)</label>
-                    <span id="housingAedBadge" class="num muted-val" dir="ltr">6,300</span>
-                  </div>
-                  <div class="input-box compact-box">
-                    <input id="housingPctInput" type="number" inputmode="decimal" size="1" min="0" max="100" step="1" value="35" dir="ltr">
-                    <span class="unit-suffix" dir="ltr">%</span>
-                  </div>
-                </div>
-                <div class="field">
-                  <div class="label-row">
-                    <span class="field-lbl" data-text="transportPctLabel">Transport / Other (%)</span>
-                    <span id="transportAedBadge" class="num muted-val" dir="ltr">2,700</span>
-                  </div>
-                  <div class="readonly-pill num" dir="ltr" id="transportPctVal">15%</div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div id="exactInputs" class="field-stack" hidden>
-            <div class="field">
-              <label for="basicAedInput" data-text="basicAedLabel">Basic Salary (AED/mo)</label>
-              <div class="input-box">
-                <span class="unit-prefix" dir="ltr">AED</span>
-                <input id="basicAedInput" type="number" inputmode="decimal" size="1" min="0" max="1000000" step="500" value="9000" dir="ltr">
-              </div>
-            </div>
-            <div class="two-col-mini">
-              <div class="field">
-                <label for="housingAedInput" data-text="housingAedLabel">Housing Allowance (AED/mo)</label>
-                <div class="input-box">
-                  <input id="housingAedInput" type="number" inputmode="decimal" size="1" min="0" max="1000000" step="500" value="6300" dir="ltr">
-                </div>
-              </div>
-              <div class="field">
-                <label for="transportAedInput" data-text="transportAedLabel">Transport / Other (AED/mo)</label>
-                <div class="input-box">
-                  <input id="transportAedInput" type="number" inputmode="decimal" size="1" min="0" max="1000000" step="250" value="2700" dir="ltr">
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="card inputs-card">
-          <div class="card-head">
-            <h2 class="card-subtitle" data-text="tenureTitle">Service Tenure &amp; PIT Benchmark</h2>
-          </div>
-
-          <div id="ymTenureBox" class="three-col-mini">
-            <div class="field">
-              <label for="yearsInput" data-text="yearsLabel">Years</label>
-              <div class="input-box compact-box">
-                <input id="yearsInput" type="number" inputmode="numeric" size="1" min="0" max="50" step="1" value="3" dir="ltr">
-              </div>
-            </div>
-            <div class="field">
-              <label for="monthsInput" data-text="monthsLabel">Months</label>
-              <div class="input-box compact-box">
-                <input id="monthsInput" type="number" inputmode="numeric" size="1" min="0" max="11" step="1" value="0" dir="ltr">
-              </div>
-            </div>
-            <div class="field">
-              <label for="pitInput" data-text="pitBenchmarkLabel">Comparison PIT (%)</label>
-              <div class="input-box compact-box">
-                <input id="pitInput" type="number" inputmode="decimal" size="1" min="0" max="60" step="1" value="25" dir="ltr">
-                <span class="unit-suffix" dir="ltr">%</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="chip-row" role="group" aria-label="Tenure presets">
-            <button type="button" class="chip-btn" data-years="1">1y</button>
-            <button type="button" class="chip-btn" data-years="3">3y</button>
-            <button type="button" class="chip-btn" data-years="5">5y</button>
-            <button type="button" class="chip-btn" data-years="8">8y</button>
-            <span class="chip-sep" aria-hidden="true"></span>
-            <button type="button" class="chip-btn" data-pit="15">15%</button>
-            <button type="button" class="chip-btn" data-pit="25">25%</button>
-            <button type="button" class="chip-btn" data-pit="35">35%</button>
-          </div>
-
-          <details id="advancedBox" class="adv-details">
-            <summary data-text="advancedToggle">Exact Dates (UTC), Unpaid Leave &amp; ILOE VAT</summary>
-            <div class="adv-body">
-              <div class="seg-pair" role="group" aria-label="Tenure calculation method">
-                <button id="tenureYmBtn" type="button" class="seg-btn" aria-pressed="true" data-text="tenureModeYm">Years &amp; Months</button>
-                <button id="tenureDatesBtn" type="button" class="seg-btn" aria-pressed="false" data-text="tenureModeDates">Start / End Dates</button>
-              </div>
-              <div id="datesTenureBox" class="two-col-mini" hidden>
-                <div class="field">
-                  <label for="startDateInput" data-text="startDateLabel">Start Date</label>
-                  <div class="input-box">
-                    <input id="startDateInput" type="date" size="1" value="2023-01-01" dir="ltr">
-                  </div>
-                </div>
-                <div class="field">
-                  <label for="endDateInput" data-text="endDateLabel">End Date</label>
-                  <div class="input-box">
-                    <input id="endDateInput" type="date" size="1" value="2026-01-01" dir="ltr">
-                  </div>
-                </div>
-              </div>
-              <div class="field">
-                <label for="unpaidDaysInput" data-text="unpaidDaysLabel">Unpaid Leave (days)</label>
-                <div class="input-box compact-box">
-                  <input id="unpaidDaysInput" type="number" inputmode="numeric" size="1" min="0" max="3650" step="1" value="0" dir="ltr">
-                </div>
-              </div>
-              <label class="check-row">
-                <input id="iloeVatCheck" type="checkbox">
-                <span data-text="iloeVatLabel">Include 5% UAE VAT on ILOE premium (AED 5.25 / 10.50)</span>
-              </label>
-            </div>
-          </details>
-
-          <div class="action-row">
-            <button id="copySummaryBtn" type="button" class="btn-primary">
-              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-              <span data-text="copySummary">Copy</span>
-            </button>
-            <button id="printBtn" type="button" class="btn-secondary">
-              <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>
-              <span data-text="printSheet">Print A4</span>
-            </button>
-            <button id="sampleBtn" type="button" class="btn-ghost" data-text="loadSample">Sample</button>
-            <button id="resetBtn" type="button" class="btn-ghost-danger" data-text="resetBtn">Reset</button>
+        <div class="storage-bar">
+          <label class="toggle-label">
+            <input id="saveToggle" type="checkbox">
+            <span data-text="saveToggle">Save in this browser</span>
+          </label>
+          <div class="clear-controls">
+            <button id="clearSavedBtn" type="button" class="btn-sm" hidden data-text="clearSaved">Clear saved data</button>
+            <button id="confirmClearBtn" type="button" class="btn-sm btn-danger" hidden data-text="confirmClear">Confirm clear?</button>
+            <button id="cancelClearBtn" type="button" class="btn-sm" hidden data-text="cancelBtn">Cancel</button>
           </div>
         </div>
       </section>
 
-      <div class="right-col">
-        <section id="panelResults" class="panel" aria-labelledby="tabBreakdown">
-          <div class="card hero-card" aria-live="polite">
-            <div class="hero-top">
-              <div>
-                <span class="label" data-text="heroNetLabel">UAE Net Take-Home / mo</span>
-                <div class="hero-output-row">
-                  <output id="heroNetOutput" class="num" dir="ltr">AED 17,990.00</output>
-                </div>
-                <div id="heroGrossSub" class="sub-line num"></div>
-              </div>
-              <span id="heroIloeBadge" class="cat-pill is-cat-b">Cat B · AED 10/mo</span>
-            </div>
-
-            <div class="split-bar" aria-hidden="true">
-              <div id="barBasic" class="sb-basic"></div>
-              <div id="barHousing" class="sb-housing"></div>
-              <div id="barTransport" class="sb-transport"></div>
-            </div>
-
-            <div class="legend-row">
-              <span class="leg-item"><i class="dot dot-basic"></i><span data-text="legendBasic">Basic</span> <strong id="legBasicVal" class="num" dir="ltr"></strong></span>
-              <span class="leg-item"><i class="dot dot-housing"></i><span data-text="legendHousing">Housing</span> <strong id="legHousingVal" class="num" dir="ltr"></strong></span>
-              <span class="leg-item"><i class="dot dot-transport"></i><span data-text="legendTransport">Transport</span> <strong id="legTransportVal" class="num" dir="ltr"></strong></span>
-            </div>
+      <section class="panel results-panel" aria-labelledby="resultsHeading">
+        <div class="section-head">
+          <h2 id="resultsHeading" data-text="resultsHeading">ILOE Premium &amp; Benefit Estimate</h2>
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-sm" data-text="copyBtn">Copy</button>
+            <button id="csvBtn" type="button" class="btn-sm" data-text="csvBtn">Export CSV</button>
+            <button id="shareBtn" type="button" class="btn-sm" data-text="shareBtn">Share</button>
+            <button id="printBtn" type="button" class="btn-sm" data-text="printBtn">Print A4</button>
           </div>
+        </div>
 
-          <div class="cards-two-up">
-            <div class="card metric-card">
-              <div class="mc-head">
-                <h2 class="card-subtitle" data-text="iloeCardTitle">ILOE Unemployment Insurance</h2>
-                <span id="iloeCatTag" class="cat-pill-sm is-cat-a">Category A</span>
-              </div>
-              <div class="kv-grid">
-                <div class="kv-item">
-                  <span data-text="iloeMonthlyLabel">Monthly Premium</span>
-                  <strong id="iloeMonthlyVal" class="num" dir="ltr">AED 5.00</strong>
-                </div>
-                <div class="kv-item">
-                  <span data-text="iloeAnnualLabel">Annual Premium</span>
-                  <strong id="iloeAnnualVal" class="num" dir="ltr">AED 60.00</strong>
-                  <small id="iloeVatNote" class="num muted-small"></small>
-                </div>
-                <div class="kv-item span-2-kv">
-                  <span data-text="iloeMaxPayoutLabel">Est. Max Benefit (60% Basic)</span>
-                  <strong id="iloePayoutVal" class="num accent-text" dir="ltr">AED 5,400.00 / mo</strong>
-                  <small id="iloePayoutSub" class="num muted-small"></small>
-                </div>
-              </div>
-              <p id="iloeThresholdHint" class="mini-note"></p>
-            </div>
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
 
-            <div class="card metric-card">
-              <div class="mc-head">
-                <h2 class="card-subtitle" data-text="eosCardTitle">End of Service Gratuity (Art. 51)</h2>
-              </div>
-              <div class="eos-hero">
-                <span data-text="eosTotalLabel">Accrued Gratuity</span>
-                <strong id="eosTotalVal" class="num accent-text eos-big" dir="ltr">AED 18,900.00</strong>
-                <small id="eosTenureSub" class="num muted-small"></small>
-              </div>
-              <div class="kv-grid">
-                <div class="kv-item">
-                  <span data-text="eosRateLabel">Accrual Rate</span>
-                  <strong id="eosRateVal" class="small-strong">21 days Basic / yr</strong>
-                </div>
-                <div class="kv-item">
-                  <span data-text="sheetDaysAccrued">Accrued Basic Days</span>
-                  <strong id="eosDaysVal" class="num small-strong" dir="ltr">63.0 days</strong>
-                </div>
-              </div>
-              <p id="eosNote" class="mini-note" hidden></p>
-            </div>
+        <div class="kpi-grid">
+          <div class="kpi kpi-primary">
+            <span class="kpi-label" data-text="kpiBenefit">Monthly Benefit (60%)</span>
+            <strong id="kpiBenefitVal" class="kpi-value">AED 9,000.00</strong>
           </div>
-
-          <div class="card ratio-card">
-            <div class="card-head">
-              <h2 class="card-subtitle" data-text="ratioTitle">Basic % Impact on EOS &amp; ILOE</h2>
-              <span id="ratioSub" class="muted-small num"></span>
-            </div>
-            <div class="table-wrap">
-              <table class="ratio-table">
-                <thead>
-                  <tr>
-                    <th data-text="colRatio">Basic %</th>
-                    <th data-text="colBasic">Basic / mo</th>
-                    <th data-text="colIloe">ILOE</th>
-                    <th data-text="colEos">EOS Gratuity</th>
-                  </tr>
-                </thead>
-                <tbody id="ratioTableBody"></tbody>
-              </table>
-            </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiAnnual">Annual ILOE Premium</span>
+            <strong id="kpiAnnualVal" class="kpi-value">AED 63.00</strong>
           </div>
-        </section>
-
-        <section id="panelSheet" class="panel" aria-labelledby="tabCompare">
-          <div class="card pit-card">
-            <div class="card-head">
-              <h2 class="card-subtitle" data-text="pitCardTitle">0% PIT Take-Home Comparison</h2>
-              <span id="pitDeductionSub" class="muted-small num"></span>
-            </div>
-            <div class="pit-grid">
-              <div class="pit-box is-uae">
-                <span data-text="pitUaeLabel">UAE (0% PIT)</span>
-                <strong id="pitUaeNetVal" class="num" dir="ltr">AED 17,990/mo</strong>
-              </div>
-              <div class="pit-box">
-                <span id="pitBenchLabel">At 25% PIT</span>
-                <strong id="pitBenchNetVal" class="num" dir="ltr">AED 13,500/mo</strong>
-              </div>
-              <div class="pit-box is-saved">
-                <span data-text="pitSavedLabel">Annual Tax Saved</span>
-                <strong id="pitSavedVal" class="num accent-text" dir="ltr">+AED 53,880/yr</strong>
-              </div>
-            </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiMax3m">Max 3-Month Payout</span>
+            <strong id="kpiMax3mVal" class="kpi-value">AED 27,000.00</strong>
           </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiNet">UAE Monthly Net (0% PIT)</span>
+            <strong id="kpiNetVal" class="kpi-value">AED 19,994.75</strong>
+          </div>
+        </div>
 
-          <article id="printSheet" class="sheet-card">
-            <header class="sheet-head">
-              <div>
-                <h2 data-text="sheetTitle">UAE Salary, ILOE &amp; EOS Summary</h2>
-                <p data-text="sheetMeta">Prepared locally · UAE Labour Law 33/2021 &amp; ILOE 13/2022</p>
-              </div>
-              <span class="region-badge" dir="ltr">AE · AED</span>
-            </header>
+        <div class="breakdown-block">
+          <h3 data-text="breakdownHeading">Statutory ILOE &amp; Salary Breakdown (2026)</h3>
+          <dl class="kv-list">
+            <div><dt data-text="rowCategory">ILOE Subscription Category</dt><dd id="rowCategoryVal">—</dd></div>
+            <div><dt data-text="rowMonthlyExclVat">Monthly Premium (Excl. VAT)</dt><dd id="rowMonthlyExclVatVal">—</dd></div>
+            <div><dt data-text="rowMonthlyVat">Monthly UAE VAT (5%)</dt><dd id="rowMonthlyVatVal">—</dd></div>
+            <div><dt data-text="rowMonthlyPremium">Monthly Premium Payable</dt><dd id="rowMonthlyPremiumVal">—</dd></div>
+            <div><dt data-text="rowAnnualExclVat">Annual Premium (Excl. VAT)</dt><dd id="rowAnnualExclVatVal">—</dd></div>
+            <div><dt data-text="rowAnnualVat">Annual UAE VAT (5%)</dt><dd id="rowAnnualVatVal">—</dd></div>
+            <div><dt data-text="rowAnnualPremium">Annual Premium Payable</dt><dd id="rowAnnualPremiumVal">—</dd></div>
+            <div><dt data-text="rowEligibility">Claim Eligibility Status</dt><dd id="rowEligibilityVal">—</dd></div>
+            <div><dt data-text="rowBenefitCap">Statutory Monthly Benefit Cap</dt><dd id="rowBenefitCapVal">—</dd></div>
+            <div><dt data-text="rowMonthlyBenefit">Estimated Monthly Benefit</dt><dd id="rowMonthlyBenefitVal">—</dd></div>
+            <div><dt data-text="rowClaimTotal">Total for Selected Claim Months</dt><dd id="rowClaimTotalVal">—</dd></div>
+            <div><dt data-text="rowMax3m">Maximum 3-Month Benefit</dt><dd id="rowMax3mVal">—</dd></div>
+            <div><dt data-text="rowGross">Monthly Gross Package</dt><dd id="rowGrossVal">—</dd></div>
+            <div><dt data-text="rowNet">UAE Net Take-Home (0% PIT)</dt><dd id="rowNetVal">—</dd></div>
+          </dl>
+        </div>
 
-            <div class="sheet-sec">
-              <h3 data-text="sheetSecPackage">1. Monthly Package Breakdown</h3>
-              <dl class="sheet-dl">
-                <div><dt data-text="legendBasic">Basic</dt><dd id="shBasic" class="num" dir="ltr"></dd></div>
-                <div><dt data-text="legendHousing">Housing</dt><dd id="shHousing" class="num" dir="ltr"></dd></div>
-                <div><dt data-text="legendTransport">Transport</dt><dd id="shTransport" class="num" dir="ltr"></dd></div>
-                <div class="is-total"><dt data-text="sheetGrossRow">Total Monthly Gross</dt><dd id="shGross" class="num" dir="ltr"></dd></div>
-                <div><dt data-text="sheetAnnualGrossRow">Annual Gross (×12)</dt><dd id="shAnnualGross" class="num" dir="ltr"></dd></div>
-              </dl>
-            </div>
-
-            <div class="sheet-sec">
-              <h3 data-text="sheetSecIloe">2. Mandatory ILOE &amp; 0% PIT</h3>
-              <dl class="sheet-dl">
-                <div><dt data-text="colIloe">ILOE</dt><dd id="shIloe" class="num" dir="ltr"></dd></div>
-                <div><dt data-text="sheetUaeNetRow">UAE Net Monthly (after ILOE)</dt><dd id="shUaeNet" class="num" dir="ltr"></dd></div>
-                <div><dt id="shSavedLabel">Annual Savings vs. 25% PIT</dt><dd id="shSaved" class="num" dir="ltr"></dd></div>
-              </dl>
-            </div>
-
-            <div class="sheet-sec">
-              <h3 data-text="sheetSecEos">3. End of Service Gratuity (Art. 51)</h3>
-              <dl class="sheet-dl">
-                <div><dt data-text="eosRateLabel">Accrual Rate</dt><dd id="shEosRate"></dd></div>
-                <div><dt data-text="sheetDaysAccrued">Accrued Basic Days</dt><dd id="shEosDays" class="num" dir="ltr"></dd></div>
-                <div class="is-total"><dt data-text="eosTotalLabel">Accrued Gratuity</dt><dd id="shEosTotal" class="num" dir="ltr"></dd></div>
-              </dl>
-            </div>
-
-            <div class="sheet-actions">
-              <button id="sheetCopyBtn" type="button" class="btn-secondary" data-text="copySummary">Copy</button>
-              <button id="sheetPrintBtn" type="button" class="btn-primary" data-text="printSheet">Print A4</button>
-            </div>
-          </article>
-
-          <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
-        </section>
-      </div>
+        <p id="toastStatus" class="toast-status" role="status" aria-live="polite"></p>
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <div class="section-head">
+            <label for="manualCopyArea" data-text="manualCopyLabel">Clipboard blocked — select and copy the text below:</label>
+            <button id="closeManualCopyBtn" type="button" class="btn-sm" data-text="close">Close</button>
+          </div>
+          <textarea id="manualCopyArea" readonly rows="4"></textarea>
+        </div>
+      </section>
     </div>
+
+    <section class="panel sources-panel" aria-labelledby="sourcesHeading">
+      <h2 id="sourcesHeading" data-text="sourcesHeading">Legal Basis (2026) &amp; Scope Limits</h2>
+      <p class="caveat" data-text="caveatText"></p>
+      <ul class="source-list">
+        <li><a href="https://www.iloe.ae/" target="_blank" rel="noopener noreferrer">ILOE.ae — Involuntary Loss of Employment Pool (Categories A &amp; B, 5% VAT, 60% Benefit &amp; Caps)</a></li>
+        <li><a href="https://www.mohre.gov.ae/" target="_blank" rel="noopener noreferrer">MOHRE — UAE Federal Decree-Law No. 13 of 2022 (12-Month Qualifying Subscription &amp; Involuntary Loss Rule)</a></li>
+      </ul>
+    </section>
   </main>
 
-  <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help &amp; UAE Rules</h2>
-      <button id="close" aria-label="Close">×</button>
-    </form>
-    <div class="lang-row">
-      <label for="language" data-text="language">Language</label>
-      <select id="language" aria-label="Language"></select>
+  <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="dialog-head">
+      <h2 id="aboutTitle" data-text="about">About</h2>
+      <button id="closeAboutBtn" type="button" class="btn-sm" data-text="close">Close</button>
     </div>
-    <button id="share" type="button" data-text="share">Share</button>
-
-    <section class="help-section">
-      <h3 data-text="rulesHeading">UAE 2025–2026 Legal Basis</h3>
-      <p data-text="rulesEosNote"></p>
-      <p data-text="rulesIloeNote"></p>
-      <p data-text="rulesPitNote"></p>
-    </section>
-
-    <section class="help-section">
-      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
-      <p data-text="regionNotice"></p>
-    </section>
-
+    <p data-text="aboutBody"></p>
+    <p class="meta-line">Rule Set: <code>ae-iloe-2026</code> · <span id="activeVersion">v003</span> · <a href="./LICENSE" dir="ltr">MIT License</a> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-    <p data-text="browserUpdates"></p>
-    <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="ae-iloe-salary.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
-    <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-      <p data-text="pastHint"></p>
-      <p id="versionNotice" role="status" hidden></p>
-      <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
-    </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
+    <div class="update-row">
+      <span data-text="browserUpdates">Automatic online updates</span>
+      <button id="update" type="button" class="btn-sm" hidden data-text="checkUpdate">Check for updates</button>
+      <span id="updateStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="versions" hidden>
+      <p id="versionNotice"></p>
+      <div id="pastVersions"></div>
+      <button id="allVersions" type="button" class="btn-sm" hidden></button>
+    </div>
     <!-- /web:install -->
-
-    <footer>
-      <p data-text="author"></p>
-      <div class="footer-links">
-        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=ae-iloe-salary&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-      </div>
-    </footer>
   </dialog>
-
-  <div id="toast" popover="manual" role="status" aria-live="polite">
-    <span id="toastText"></span>
-    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
-  </div>
 </body>
 </html>

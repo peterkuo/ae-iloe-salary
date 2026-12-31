@@ -1,0 +1,1243 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "ae-iloe-salary",
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "grouped": [
+        "15,000.00",
+        null
+      ],
+      "min": "0",
+      "max": "50000000",
+      "extra": [
+        [
+          "0",
+          0
+        ],
+        [
+          "10000",
+          1000000
+        ],
+        [
+          "16000.00",
+          1600000
+        ],
+        [
+          "25000.50",
+          2500050
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "15000.123",
+          null
+        ]
+      ],
+      "basis": "AE-AED-BASIC: Strict non-negative AED monthly salary parser (0.00..500000.00, 2 decimal places / fils, ungrouped, unsigned)"
+    },
+    "fields": {
+      "monthlyBasicField": {
+        "field": "monthlyBasicSalaryAed",
+        "outputId": "monthlyBenefitAed",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "10000.00",
+          600000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1.00",
+            null
+          ],
+          [
+            "500000.01",
+            null
+          ],
+          [
+            "15,000.00",
+            null
+          ],
+          [
+            "15000.123",
+            null
+          ]
+        ],
+        "basis": "6-month average monthly basic salary in AED (0.00..500000.00, ungrouped, <=2dp)"
+      },
+      "monthlyAllowancesField": {
+        "field": "monthlyAllowancesAed",
+        "outputId": "monthlyGrossPackageAed",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "8000.00",
+          2300000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-10.00",
+            null
+          ],
+          [
+            "500000.01",
+            null
+          ],
+          [
+            "5,000.00",
+            null
+          ]
+        ],
+        "basis": "Monthly housing/transport allowances in AED (0.00..500000.00, ungrouped, <=2dp)"
+      },
+      "subscribedMonthsField": {
+        "field": "subscribedMonths",
+        "outputId": "monthlyBenefitAed",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "11",
+          0
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "121",
+            null
+          ],
+          [
+            "11.5",
+            null
+          ]
+        ],
+        "basis": "Continuous subscribed ILOE months (integer 0..120; >=12 required for benefit)"
+      },
+      "involuntaryTerminationField": {
+        "field": "involuntaryTermination",
+        "outputId": "monthlyBenefitAed",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "false",
+          0
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "yes",
+            null
+          ],
+          [
+            "1",
+            null
+          ]
+        ],
+        "basis": "Involuntary termination enum (true / false)"
+      },
+      "includeVatField": {
+        "field": "includeVat",
+        "outputId": "annualPremiumAed",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "false",
+          6000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "yes",
+            null
+          ],
+          [
+            "0",
+            null
+          ]
+        ],
+        "basis": "Include 5% UAE VAT on ILOE premium (true / false, default true)"
+      },
+      "claimMonthsField": {
+        "field": "claimMonths",
+        "outputId": "claimTotalBenefitAed",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "2",
+          1800000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "0",
+            null
+          ],
+          [
+            "4",
+            null
+          ],
+          [
+            "2.5",
+            null
+          ]
+        ],
+        "basis": "Claim duration in consecutive months (integer 1..3)"
+      }
+    },
+    "boundaries": {
+      "categoryABCliff": {
+        "field": "monthlyBasicSalaryAed",
+        "outputId": "annualPremiumAed",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "15999.99",
+          6300
+        ],
+        "at": [
+          "16000.00",
+          6300
+        ],
+        "after": [
+          "16000.01",
+          12600
+        ],
+        "basis": "ILOE Category A/B threshold at AED 16,000.00 basic: <=16,000.00 is Cat A (AED 63.00/yr incl. 5% VAT); >16,000.00 is Cat B (AED 126.00/yr incl. 5% VAT)"
+      },
+      "subscriptionEligibilityCliff": {
+        "field": "subscribedMonths",
+        "outputId": "monthlyBenefitAed",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "11",
+          0
+        ],
+        "at": [
+          "12",
+          900000
+        ],
+        "after": [
+          "13",
+          900000
+        ],
+        "basis": "MOHRE 12-month continuous subscription cliff: 11 months -> AED 0.00 ineligible; >=12 months -> 60% basic (AED 9,000.00/mo)"
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "O01",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ae-iloe-2026",
+      "input": {
+        "monthlyBasicSalaryAed": "15000.00",
+        "monthlyAllowancesAed": "5000.00",
+        "subscribedMonths": "12",
+        "involuntaryTermination": "true",
+        "includeVat": "true",
+        "claimMonths": "3"
+      },
+      "expected": {
+        "categoryCode": 1,
+        "isCategoryB": false,
+        "monthlyPremiumExclVatAed": 500,
+        "monthlyVatAed": 25,
+        "monthlyPremiumAed": 525,
+        "annualPremiumExclVatAed": 6000,
+        "annualVatAed": 300,
+        "annualPremiumAed": 6300,
+        "monthlyBenefitCapAed": 1000000,
+        "isEligible": true,
+        "isBenefitCapped": false,
+        "monthlyBenefitAed": 900000,
+        "claimTotalBenefitAed": 2700000,
+        "max3MonthTotalAed": 2700000,
+        "monthlyGrossPackageAed": 2000000,
+        "uaeMonthlyNetAfterIloeAed": 1999475
+      },
+      "sourceRefs": [
+        "https://www.iloe.ae/"
+      ],
+      "derivation": [
+        "Default: Cat A AED 15,000 basic + AED 5,000 allowances, 12m, VAT incl. — Cat A <=16k: 5+0.25=5.25/mo, 63/yr; 60%*15k=9k/mo, 27k/3m; net=20000-5.25=19994.75"
+      ]
+    },
+    {
+      "id": "O02",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ae-iloe-2026",
+      "input": {
+        "monthlyBasicSalaryAed": "10000.00",
+        "monthlyAllowancesAed": "0.00",
+        "subscribedMonths": "12",
+        "involuntaryTermination": "true",
+        "includeVat": "true",
+        "claimMonths": "3"
+      },
+      "expected": {
+        "categoryCode": 1,
+        "isCategoryB": false,
+        "monthlyPremiumAed": 525,
+        "annualPremiumAed": 6300,
+        "isEligible": true,
+        "monthlyBenefitAed": 600000,
+        "max3MonthTotalAed": 1800000,
+        "uaeMonthlyNetAfterIloeAed": 999475
+      },
+      "sourceRefs": [
+        "https://www.iloe.ae/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 1: Cat A AED 10,000 basic, 12m, VAT incl. — 10k<=16k Cat A: 63/yr incl VAT; 60%*10k=6k/mo; 3m=18k"
+      ]
+    },
+    {
+      "id": "O03",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ae-iloe-2026",
+      "input": {
+        "monthlyBasicSalaryAed": "16000.00",
+        "monthlyAllowancesAed": "0.00",
+        "subscribedMonths": "12",
+        "involuntaryTermination": "true",
+        "includeVat": "true",
+        "claimMonths": "3"
+      },
+      "expected": {
+        "categoryCode": 1,
+        "isCategoryB": false,
+        "monthlyPremiumAed": 525,
+        "annualPremiumAed": 6300,
+        "monthlyBenefitCapAed": 1000000,
+        "isEligible": true,
+        "isBenefitCapped": false,
+        "monthlyBenefitAed": 960000,
+        "max3MonthTotalAed": 2880000
+      },
+      "sourceRefs": [
+        "https://www.iloe.ae/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 2 CLIFF: Cat A exact AED 16,000.00 basic — Exact 16,000.00 is Cat A (AED 63/yr); 60%*16k=9,600/mo <= 10k cap"
+      ]
+    },
+    {
+      "id": "O04",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ae-iloe-2026",
+      "input": {
+        "monthlyBasicSalaryAed": "15999.99",
+        "monthlyAllowancesAed": "0.00",
+        "subscribedMonths": "12",
+        "involuntaryTermination": "true",
+        "includeVat": "true",
+        "claimMonths": "3"
+      },
+      "expected": {
+        "categoryCode": 1,
+        "isCategoryB": false,
+        "annualPremiumAed": 6300,
+        "monthlyBenefitAed": 959999,
+        "max3MonthTotalAed": 2879997
+      },
+      "sourceRefs": [
+        "https://www.iloe.ae/"
+      ],
+      "derivation": [
+        "CLIFF: Cat A just below boundary AED 15,999.99 basic — 1599999*0.60=959999.4 -> 959999 fils (AED 9,599.99); 3m=28799.97"
+      ]
+    },
+    {
+      "id": "O05",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ae-iloe-2026",
+      "input": {
+        "monthlyBasicSalaryAed": "16000.01",
+        "monthlyAllowancesAed": "0.00",
+        "subscribedMonths": "12",
+        "involuntaryTermination": "true",
+        "includeVat": "true",
+        "claimMonths": "3"
+      },
+      "expected": {
+        "categoryCode": 2,
+        "isCategoryB": true,
+        "monthlyPremiumExclVatAed": 1000,
+        "monthlyVatAed": 50,
+        "monthlyPremiumAed": 1050,
+        "annualPremiumAed": 12600,
+        "monthlyBenefitCapAed": 2000000,
+        "monthlyBenefitAed": 960001,
+        "max3MonthTotalAed": 2880003
+      },
+      "sourceRefs": [
+        "https://www.iloe.ae/"
+      ],
+      "derivation": [
+        "CLIFF: Cat B just above boundary AED 16,000.01 basic — 16000.01 > 16000 -> Cat B (AED 126/yr); 1600001*0.60=960000.6 -> 960001 fils"
+      ]
+    },
+    {
+      "id": "O06",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ae-iloe-2026",
+      "input": {
+        "monthlyBasicSalaryAed": "25000.00",
+        "monthlyAllowancesAed": "10000.00",
+        "subscribedMonths": "12",
+        "involuntaryTermination": "true",
+        "includeVat": "true",
+        "claimMonths": "3"
+      },
+      "expected": {
+        "categoryCode": 2,
+        "isCategoryB": true,
+        "monthlyPremiumAed": 1050,
+        "annualPremiumAed": 12600,
+        "monthlyBenefitCapAed": 2000000,
+        "isEligible": true,
+        "isBenefitCapped": false,
+        "monthlyBenefitAed": 1500000,
+        "max3MonthTotalAed": 4500000,
+        "monthlyGrossPackageAed": 3500000,
+        "uaeMonthlyNetAfterIloeAed": 3498950
+      },
+      "sourceRefs": [
+        "https://www.iloe.ae/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 3: Cat B AED 25,000.00 basic, VAT incl. — Cat B: 10.50/mo, 126/yr; 60%*25k=15k/mo; 3m=45k; net=35000-10.50=34989.50"
+      ]
+    },
+    {
+      "id": "O07",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ae-iloe-2026",
+      "input": {
+        "monthlyBasicSalaryAed": "40000.00",
+        "monthlyAllowancesAed": "15000.00",
+        "subscribedMonths": "12",
+        "involuntaryTermination": "true",
+        "includeVat": "true",
+        "claimMonths": "3"
+      },
+      "expected": {
+        "categoryCode": 2,
+        "isCategoryB": true,
+        "annualPremiumAed": 12600,
+        "monthlyBenefitCapAed": 2000000,
+        "isEligible": true,
+        "isBenefitCapped": true,
+        "monthlyBenefitAed": 2000000,
+        "max3MonthTotalAed": 6000000,
+        "uaeMonthlyNetAfterIloeAed": 5498950
+      },
+      "sourceRefs": [
+        "https://www.iloe.ae/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 4: Cat B capped AED 40,000.00 basic — 60%*40k=24k capped at 20k/mo; 3m=60k"
+      ]
+    },
+    {
+      "id": "O08",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ae-iloe-2026",
+      "input": {
+        "monthlyBasicSalaryAed": "20000.00",
+        "monthlyAllowancesAed": "5000.00",
+        "subscribedMonths": "11",
+        "involuntaryTermination": "true",
+        "includeVat": "true",
+        "claimMonths": "3"
+      },
+      "expected": {
+        "categoryCode": 2,
+        "annualPremiumAed": 12600,
+        "isEligible": false,
+        "isBenefitCapped": false,
+        "monthlyBenefitAed": 0,
+        "claimTotalBenefitAed": 0,
+        "max3MonthTotalAed": 0
+      },
+      "sourceRefs": [
+        "https://www.iloe.ae/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 5 CLIFF: Ineligible 11 months subscribed (AED 20,000 basic) — 11 < 12 months subscribed -> ineligible, AED 0 benefit"
+      ]
+    },
+    {
+      "id": "O09",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ae-iloe-2026",
+      "input": {
+        "monthlyBasicSalaryAed": "20000.00",
+        "monthlyAllowancesAed": "5000.00",
+        "subscribedMonths": "12",
+        "involuntaryTermination": "true",
+        "includeVat": "true",
+        "claimMonths": "3"
+      },
+      "expected": {
+        "categoryCode": 2,
+        "annualPremiumAed": 12600,
+        "isEligible": true,
+        "monthlyBenefitAed": 1200000,
+        "max3MonthTotalAed": 3600000
+      },
+      "sourceRefs": [
+        "https://www.iloe.ae/"
+      ],
+      "derivation": [
+        "CLIFF: Eligible exact 12 months subscribed (AED 20,000 basic) — 12 >= 12 months -> eligible, 60%*20k=12k/mo, 3m=36k"
+      ]
+    },
+    {
+      "id": "O10",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ae-iloe-2026",
+      "input": {
+        "monthlyBasicSalaryAed": "20000.00",
+        "monthlyAllowancesAed": "5000.00",
+        "subscribedMonths": "24",
+        "involuntaryTermination": "false",
+        "includeVat": "true",
+        "claimMonths": "3"
+      },
+      "expected": {
+        "categoryCode": 2,
+        "annualPremiumAed": 12600,
+        "isEligible": false,
+        "isBenefitCapped": false,
+        "monthlyBenefitAed": 0,
+        "claimTotalBenefitAed": 0,
+        "max3MonthTotalAed": 0
+      },
+      "sourceRefs": [
+        "https://www.iloe.ae/"
+      ],
+      "derivation": [
+        "Ineligible: Voluntary resignation / disciplinary dismissal (24m subscribed) — involuntaryTermination=false -> AED 0 benefit even with 24m subscription"
+      ]
+    },
+    {
+      "id": "O11",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ae-iloe-2026",
+      "input": {
+        "monthlyBasicSalaryAed": "12000.00",
+        "monthlyAllowancesAed": "5000.00",
+        "subscribedMonths": "6",
+        "involuntaryTermination": "false",
+        "includeVat": "true",
+        "claimMonths": "3"
+      },
+      "expected": {
+        "categoryCode": 1,
+        "annualPremiumAed": 6300,
+        "isEligible": false,
+        "monthlyBenefitAed": 0,
+        "max3MonthTotalAed": 0
+      },
+      "sourceRefs": [
+        "https://www.iloe.ae/"
+      ],
+      "derivation": [
+        "Ineligible: Both < 12m (6m) AND resignation — Both eligibility conditions fail -> AED 0"
+      ]
+    },
+    {
+      "id": "O12",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ae-iloe-2026",
+      "input": {
+        "monthlyBasicSalaryAed": "15000.00",
+        "monthlyAllowancesAed": "5000.00",
+        "subscribedMonths": "0",
+        "involuntaryTermination": "true",
+        "includeVat": "true",
+        "claimMonths": "3"
+      },
+      "expected": {
+        "categoryCode": 1,
+        "isEligible": false,
+        "monthlyBenefitAed": 0,
+        "max3MonthTotalAed": 0
+      },
+      "sourceRefs": [
+        "https://www.iloe.ae/"
+      ],
+      "derivation": [
+        "Ineligible: 0 months subscribed — 0 months subscribed -> ineligible"
+      ]
+    },
+    {
+      "id": "O13",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ae-iloe-2026",
+      "input": {
+        "monthlyBasicSalaryAed": "10000.00",
+        "monthlyAllowancesAed": "2000.00",
+        "subscribedMonths": "12",
+        "involuntaryTermination": "true",
+        "includeVat": "false",
+        "claimMonths": "3"
+      },
+      "expected": {
+        "categoryCode": 1,
+        "monthlyPremiumExclVatAed": 500,
+        "monthlyVatAed": 0,
+        "monthlyPremiumAed": 500,
+        "annualPremiumExclVatAed": 6000,
+        "annualVatAed": 0,
+        "annualPremiumAed": 6000,
+        "uaeMonthlyNetAfterIloeAed": 1199500
+      },
+      "sourceRefs": [
+        "https://www.iloe.ae/"
+      ],
+      "derivation": [
+        "Cat A VAT excluded option: AED 5.00/mo, AED 60.00/yr — includeVat=false -> AED 5/mo, AED 60/yr; net=12000-5=11995"
+      ]
+    },
+    {
+      "id": "O14",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ae-iloe-2026",
+      "input": {
+        "monthlyBasicSalaryAed": "25000.00",
+        "monthlyAllowancesAed": "5000.00",
+        "subscribedMonths": "12",
+        "involuntaryTermination": "true",
+        "includeVat": "false",
+        "claimMonths": "3"
+      },
+      "expected": {
+        "categoryCode": 2,
+        "monthlyPremiumExclVatAed": 1000,
+        "monthlyVatAed": 0,
+        "monthlyPremiumAed": 1000,
+        "annualPremiumExclVatAed": 12000,
+        "annualVatAed": 0,
+        "annualPremiumAed": 12000,
+        "uaeMonthlyNetAfterIloeAed": 2999000
+      },
+      "sourceRefs": [
+        "https://www.iloe.ae/"
+      ],
+      "derivation": [
+        "Cat B VAT excluded option: AED 10.00/mo, AED 120.00/yr — includeVat=false -> AED 10/mo, AED 120/yr; net=30000-10=29990"
+      ]
+    },
+    {
+      "id": "O15",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ae-iloe-2026",
+      "input": {
+        "monthlyBasicSalaryAed": "15000.00",
+        "monthlyAllowancesAed": "5000.00",
+        "subscribedMonths": "12",
+        "involuntaryTermination": "true",
+        "includeVat": "true",
+        "claimMonths": "1"
+      },
+      "expected": {
+        "monthlyBenefitAed": 900000,
+        "claimTotalBenefitAed": 900000,
+        "max3MonthTotalAed": 2700000
+      },
+      "sourceRefs": [
+        "https://www.iloe.ae/"
+      ],
+      "derivation": [
+        "Claim duration 1 month (AED 15,000 basic) — 1 month claim = 9,000; max 3m still 27,000"
+      ]
+    },
+    {
+      "id": "O16",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ae-iloe-2026",
+      "input": {
+        "monthlyBasicSalaryAed": "15000.00",
+        "monthlyAllowancesAed": "5000.00",
+        "subscribedMonths": "12",
+        "involuntaryTermination": "true",
+        "includeVat": "true",
+        "claimMonths": "2"
+      },
+      "expected": {
+        "monthlyBenefitAed": 900000,
+        "claimTotalBenefitAed": 1800000,
+        "max3MonthTotalAed": 2700000
+      },
+      "sourceRefs": [
+        "https://www.iloe.ae/"
+      ],
+      "derivation": [
+        "Claim duration 2 months (AED 15,000 basic) — 2 months claim = 18,000; max 3m still 27,000"
+      ]
+    },
+    {
+      "id": "O17",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ae-iloe-2026",
+      "input": {
+        "monthlyBasicSalaryAed": "50000.00",
+        "monthlyAllowancesAed": "5000.00",
+        "subscribedMonths": "12",
+        "involuntaryTermination": "true",
+        "includeVat": "true",
+        "claimMonths": "2"
+      },
+      "expected": {
+        "isBenefitCapped": true,
+        "monthlyBenefitAed": 2000000,
+        "claimTotalBenefitAed": 4000000,
+        "max3MonthTotalAed": 6000000
+      },
+      "sourceRefs": [
+        "https://www.iloe.ae/"
+      ],
+      "derivation": [
+        "Claim duration 2 months on Cat B capped (AED 50,000 basic) — Capped 20k/mo * 2m = 40,000; max 3m = 60,000"
+      ]
+    },
+    {
+      "id": "O18",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ae-iloe-2026",
+      "input": {
+        "monthlyBasicSalaryAed": "33333.32",
+        "monthlyAllowancesAed": "5000.00",
+        "subscribedMonths": "12",
+        "involuntaryTermination": "true",
+        "includeVat": "true",
+        "claimMonths": "3"
+      },
+      "expected": {
+        "categoryCode": 2,
+        "isBenefitCapped": false,
+        "monthlyBenefitAed": 1999999,
+        "max3MonthTotalAed": 5999997
+      },
+      "sourceRefs": [
+        "https://www.iloe.ae/"
+      ],
+      "derivation": [
+        "Cat B cap boundary below: AED 33,333.32 basic -> 60% = AED 19,999.99 (uncapped) — 3333332*0.60=1999999.2 -> 1999999 fils < 2000000 cap"
+      ]
+    },
+    {
+      "id": "O19",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ae-iloe-2026",
+      "input": {
+        "monthlyBasicSalaryAed": "33333.33",
+        "monthlyAllowancesAed": "5000.00",
+        "subscribedMonths": "12",
+        "involuntaryTermination": "true",
+        "includeVat": "true",
+        "claimMonths": "3"
+      },
+      "expected": {
+        "categoryCode": 2,
+        "isBenefitCapped": false,
+        "monthlyBenefitAed": 2000000,
+        "max3MonthTotalAed": 6000000
+      },
+      "sourceRefs": [
+        "https://www.iloe.ae/"
+      ],
+      "derivation": [
+        "Cat B cap boundary exact: AED 33,333.33 basic -> 60% = AED 20,000.00 (exact cap, not exceeded) — 3333333*0.60=1999999.8 -> 2000000 fils == cap"
+      ]
+    },
+    {
+      "id": "O20",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ae-iloe-2026",
+      "input": {
+        "monthlyBasicSalaryAed": "33333.35",
+        "monthlyAllowancesAed": "5000.00",
+        "subscribedMonths": "12",
+        "involuntaryTermination": "true",
+        "includeVat": "true",
+        "claimMonths": "3"
+      },
+      "expected": {
+        "categoryCode": 2,
+        "isBenefitCapped": true,
+        "monthlyBenefitAed": 2000000,
+        "max3MonthTotalAed": 6000000
+      },
+      "sourceRefs": [
+        "https://www.iloe.ae/"
+      ],
+      "derivation": [
+        "Cat B cap boundary exceeded: AED 33,333.35 basic -> 60% = AED 20,000.01 capped at 20,000.00 — 3333335*0.60=2000001 > 2000000 -> capped at 20,000.00"
+      ]
+    },
+    {
+      "id": "O21",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ae-iloe-2026",
+      "input": {
+        "monthlyBasicSalaryAed": "10000.00",
+        "monthlyAllowancesAed": "30000.00",
+        "subscribedMonths": "12",
+        "involuntaryTermination": "true",
+        "includeVat": "true",
+        "claimMonths": "3"
+      },
+      "expected": {
+        "categoryCode": 1,
+        "isCategoryB": false,
+        "annualPremiumAed": 6300,
+        "monthlyBenefitAed": 600000,
+        "monthlyGrossPackageAed": 4000000,
+        "uaeMonthlyNetAfterIloeAed": 3999475
+      },
+      "sourceRefs": [
+        "https://www.iloe.ae/"
+      ],
+      "derivation": [
+        "High allowances do NOT trigger Cat B: AED 10,000 basic + AED 30,000 allowances — Allowances excluded from ILOE tier & 60% benefit -> Cat A, benefit 6,000/mo"
+      ]
+    },
+    {
+      "id": "O22",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ae-iloe-2026",
+      "input": {
+        "monthlyBasicSalaryAed": "3000.00",
+        "monthlyAllowancesAed": "1500.00",
+        "subscribedMonths": "12",
+        "involuntaryTermination": "true",
+        "includeVat": "true",
+        "claimMonths": "3"
+      },
+      "expected": {
+        "categoryCode": 1,
+        "monthlyPremiumAed": 525,
+        "annualPremiumAed": 6300,
+        "monthlyBenefitAed": 180000,
+        "max3MonthTotalAed": 540000,
+        "monthlyGrossPackageAed": 450000,
+        "uaeMonthlyNetAfterIloeAed": 449475
+      },
+      "sourceRefs": [
+        "https://www.iloe.ae/"
+      ],
+      "derivation": [
+        "Low salary worker: AED 3,000 basic + AED 1,500 allowances — 60%*3000=1800/mo; 3m=5400; net=4500-5.25=4494.75"
+      ]
+    },
+    {
+      "id": "O23",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ae-iloe-2026",
+      "input": {
+        "monthlyBasicSalaryAed": "5000.00",
+        "monthlyAllowancesAed": "2000.00",
+        "subscribedMonths": "12",
+        "involuntaryTermination": "true",
+        "includeVat": "true",
+        "claimMonths": "3"
+      },
+      "expected": {
+        "categoryCode": 1,
+        "annualPremiumAed": 6300,
+        "monthlyBenefitAed": 300000,
+        "max3MonthTotalAed": 900000,
+        "uaeMonthlyNetAfterIloeAed": 699475
+      },
+      "sourceRefs": [
+        "https://www.iloe.ae/"
+      ],
+      "derivation": [
+        "Entry salary: AED 5,000 basic + AED 2,000 allowances — 60%*5000=3000/mo; 3m=9000"
+      ]
+    },
+    {
+      "id": "O24",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ae-iloe-2026",
+      "input": {
+        "monthlyBasicSalaryAed": "12500.50",
+        "monthlyAllowancesAed": "2500.50",
+        "subscribedMonths": "12",
+        "involuntaryTermination": "true",
+        "includeVat": "true",
+        "claimMonths": "3"
+      },
+      "expected": {
+        "categoryCode": 1,
+        "monthlyBenefitAed": 750030,
+        "max3MonthTotalAed": 2250090,
+        "monthlyGrossPackageAed": 1500100,
+        "uaeMonthlyNetAfterIloeAed": 1499575
+      },
+      "sourceRefs": [
+        "https://www.iloe.ae/"
+      ],
+      "derivation": [
+        "Mid-level Cat A: AED 12,500.50 basic (HALF_UP fils check) — 1250050*0.60=750030 fils (AED 7,500.30); gross=15001.00; net=14995.75"
+      ]
+    },
+    {
+      "id": "O25",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ae-iloe-2026",
+      "input": {
+        "monthlyBasicSalaryAed": "12500.05",
+        "monthlyAllowancesAed": "0.00",
+        "subscribedMonths": "12",
+        "involuntaryTermination": "true",
+        "includeVat": "true",
+        "claimMonths": "3"
+      },
+      "expected": {
+        "categoryCode": 1,
+        "monthlyBenefitAed": 750003,
+        "max3MonthTotalAed": 2250009
+      },
+      "sourceRefs": [
+        "https://www.iloe.ae/"
+      ],
+      "derivation": [
+        "HALF_UP rounding check: AED 12,500.05 basic -> 60% = AED 7,500.03 — 1250005*60/100=750003 exact"
+      ]
+    },
+    {
+      "id": "O26",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ae-iloe-2026",
+      "input": {
+        "monthlyBasicSalaryAed": "10000.01",
+        "monthlyAllowancesAed": "0.00",
+        "subscribedMonths": "12",
+        "involuntaryTermination": "true",
+        "includeVat": "true",
+        "claimMonths": "3"
+      },
+      "expected": {
+        "categoryCode": 1,
+        "monthlyBenefitAed": 600001,
+        "max3MonthTotalAed": 1800003
+      },
+      "sourceRefs": [
+        "https://www.iloe.ae/"
+      ],
+      "derivation": [
+        "HALF_UP half-fils check: AED 10,000.01 basic -> 60% = 600000.6 -> AED 6,000.01 — 1000001*60/100=600000.6 -> HALF_UP 600001 fils"
+      ]
+    },
+    {
+      "id": "O27",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ae-iloe-2026",
+      "input": {
+        "monthlyBasicSalaryAed": "18000.00",
+        "monthlyAllowancesAed": "12000.00",
+        "subscribedMonths": "12",
+        "involuntaryTermination": "true",
+        "includeVat": "true",
+        "claimMonths": "3"
+      },
+      "expected": {
+        "categoryCode": 2,
+        "annualPremiumAed": 12600,
+        "monthlyBenefitAed": 1080000,
+        "max3MonthTotalAed": 3240000,
+        "monthlyGrossPackageAed": 3000000,
+        "uaeMonthlyNetAfterIloeAed": 2998950
+      },
+      "sourceRefs": [
+        "https://www.iloe.ae/"
+      ],
+      "derivation": [
+        "Cat B mid-tier: AED 18,000 basic + AED 12,000 allowances — 60%*18k=10.8k/mo; 3m=32.4k"
+      ]
+    },
+    {
+      "id": "O28",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ae-iloe-2026",
+      "input": {
+        "monthlyBasicSalaryAed": "30000.00",
+        "monthlyAllowancesAed": "20000.00",
+        "subscribedMonths": "60",
+        "involuntaryTermination": "true",
+        "includeVat": "true",
+        "claimMonths": "3"
+      },
+      "expected": {
+        "categoryCode": 2,
+        "isEligible": true,
+        "isBenefitCapped": false,
+        "monthlyBenefitAed": 1800000,
+        "max3MonthTotalAed": 5400000,
+        "uaeMonthlyNetAfterIloeAed": 4998950
+      },
+      "sourceRefs": [
+        "https://www.iloe.ae/"
+      ],
+      "derivation": [
+        "Cat B senior: AED 30,000 basic + AED 20,000 allowances, 60m subscribed — 60%*30k=18k/mo <= 20k cap; 3m=54k"
+      ]
+    },
+    {
+      "id": "O29",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ae-iloe-2026",
+      "input": {
+        "monthlyBasicSalaryAed": "40000.00",
+        "monthlyAllowancesAed": "5000.00",
+        "subscribedMonths": "11",
+        "involuntaryTermination": "true",
+        "includeVat": "true",
+        "claimMonths": "3"
+      },
+      "expected": {
+        "categoryCode": 2,
+        "isEligible": false,
+        "isBenefitCapped": false,
+        "monthlyBenefitAed": 0,
+        "max3MonthTotalAed": 0
+      },
+      "sourceRefs": [
+        "https://www.iloe.ae/"
+      ],
+      "derivation": [
+        "Capped salary but ineligible (<12m): AED 40,000 basic, 11m subscribed -> isBenefitCapped=false, benefit=0 — Ineligible -> 0 benefit and isBenefitCapped=false"
+      ]
+    },
+    {
+      "id": "O30",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ae-iloe-2026",
+      "input": {
+        "monthlyBasicSalaryAed": "0.00",
+        "monthlyAllowancesAed": "0.00",
+        "subscribedMonths": "12",
+        "involuntaryTermination": "true",
+        "includeVat": "true",
+        "claimMonths": "3"
+      },
+      "expected": {
+        "categoryCode": 1,
+        "monthlyPremiumAed": 525,
+        "annualPremiumAed": 6300,
+        "monthlyBenefitAed": 0,
+        "max3MonthTotalAed": 0,
+        "monthlyGrossPackageAed": 0,
+        "uaeMonthlyNetAfterIloeAed": 0
+      },
+      "sourceRefs": [
+        "https://www.iloe.ae/"
+      ],
+      "derivation": [
+        "ZERO BOUNDARY: AED 0.00 basic & AED 0.00 allowances -> net floors at 0, benefit 0 — Zero salary -> Cat A premium 5.25, net floored at 0.00, benefit 0.00"
+      ]
+    },
+    {
+      "id": "O31",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ae-iloe-2026",
+      "input": {
+        "monthlyBasicSalaryAed": "500000.00",
+        "monthlyAllowancesAed": "500000.00",
+        "subscribedMonths": "120",
+        "involuntaryTermination": "true",
+        "includeVat": "true",
+        "claimMonths": "3"
+      },
+      "expected": {
+        "categoryCode": 2,
+        "annualPremiumAed": 12600,
+        "isEligible": true,
+        "isBenefitCapped": true,
+        "monthlyBenefitAed": 2000000,
+        "max3MonthTotalAed": 6000000,
+        "monthlyGrossPackageAed": 100000000,
+        "uaeMonthlyNetAfterIloeAed": 99998950
+      },
+      "sourceRefs": [
+        "https://www.iloe.ae/"
+      ],
+      "derivation": [
+        "MAX BOUNDARY: AED 500,000.00 basic + AED 500,000.00 allowances, 120m subscribed — Max input boundary: capped at 20k/mo, gross=1,000,000, net=999,989.50"
+      ]
+    },
+    {
+      "id": "O32",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "ae-iloe-2026",
+      "input": {
+        "monthlyBasicSalaryAed": "3.00",
+        "monthlyAllowancesAed": "0.00",
+        "subscribedMonths": "12",
+        "involuntaryTermination": "true",
+        "includeVat": "true",
+        "claimMonths": "3"
+      },
+      "expected": {
+        "categoryCode": 1,
+        "monthlyPremiumAed": 525,
+        "monthlyBenefitAed": 180,
+        "uaeMonthlyNetAfterIloeAed": 0
+      },
+      "sourceRefs": [
+        "https://www.iloe.ae/"
+      ],
+      "derivation": [
+        "Small salary below premium: AED 3.00 basic + AED 0.00 allowances -> net floored at 0 — 3.00 - 5.25 < 0 -> net floored at 0.00; 60%*3=1.80"
+      ]
+    },
+    {
+      "id": "O33",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2023-01-01",
+      "ruleVersion": "ae-iloe-2026",
+      "input": {
+        "monthlyBasicSalaryAed": "15000.00",
+        "monthlyAllowancesAed": "5000.00",
+        "subscribedMonths": "12",
+        "involuntaryTermination": "true",
+        "includeVat": "true",
+        "claimMonths": "3"
+      },
+      "expected": {
+        "categoryCode": 1,
+        "annualPremiumAed": 6300,
+        "monthlyBenefitAed": 900000,
+        "max3MonthTotalAed": 2700000
+      },
+      "sourceRefs": [
+        "https://www.iloe.ae/"
+      ],
+      "derivation": [
+        "WINDOW START 2023-01-01: Default Cat A AED 15,000 basic — ILOE scheme effective start 2023-01-01 active"
+      ]
+    },
+    {
+      "id": "O34",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-12-31",
+      "ruleVersion": "ae-iloe-2026",
+      "input": {
+        "monthlyBasicSalaryAed": "15000.00",
+        "monthlyAllowancesAed": "5000.00",
+        "subscribedMonths": "12",
+        "involuntaryTermination": "true",
+        "includeVat": "true",
+        "claimMonths": "3"
+      },
+      "expected": {
+        "categoryCode": 1,
+        "annualPremiumAed": 6300,
+        "monthlyBenefitAed": 900000,
+        "max3MonthTotalAed": 2700000
+      },
+      "sourceRefs": [
+        "https://www.iloe.ae/"
+      ],
+      "derivation": [
+        "WINDOW END 2026-12-31: Default Cat A AED 15,000 basic — Active law window end 2026-12-31 active"
+      ]
+    }
+  ]
+}

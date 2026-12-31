@@ -1,0 +1,249 @@
+{
+  "amount": {
+    "digits": 2,
+    "decimal": ".",
+    "group": ",",
+    "allowGrouping": false,
+    "allowSpaceGrouping": false,
+    "signed": false,
+    "empty": null,
+    "zero": 0,
+    "grouped": [
+      "15,000.00",
+      null
+    ],
+    "min": "0",
+    "max": "50000000",
+    "extra": [
+      [
+        "0",
+        0
+      ],
+      [
+        "10000",
+        1000000
+      ],
+      [
+        "16000.00",
+        1600000
+      ],
+      [
+        "25000.50",
+        2500050
+      ],
+      [
+        "-1.00",
+        null
+      ],
+      [
+        "15000.123",
+        null
+      ]
+    ],
+    "basis": "AE-AED-BASIC: Strict non-negative AED monthly salary parser (0.00..500000.00, 2 decimal places / fils, ungrouped, unsigned)"
+  },
+  "fields": {
+    "monthlyBasicField": {
+      "field": "monthlyBasicSalaryAed",
+      "outputId": "monthlyBenefitAed",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "10000.00",
+        600000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "500000.01",
+          null
+        ],
+        [
+          "15,000.00",
+          null
+        ],
+        [
+          "15000.123",
+          null
+        ]
+      ],
+      "basis": "6-month average monthly basic salary in AED (0.00..500000.00, ungrouped, <=2dp)"
+    },
+    "monthlyAllowancesField": {
+      "field": "monthlyAllowancesAed",
+      "outputId": "monthlyGrossPackageAed",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "8000.00",
+        2300000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-10.00",
+          null
+        ],
+        [
+          "500000.01",
+          null
+        ],
+        [
+          "5,000.00",
+          null
+        ]
+      ],
+      "basis": "Monthly housing/transport allowances in AED (0.00..500000.00, ungrouped, <=2dp)"
+    },
+    "subscribedMonthsField": {
+      "field": "subscribedMonths",
+      "outputId": "monthlyBenefitAed",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "11",
+        0
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "121",
+          null
+        ],
+        [
+          "11.5",
+          null
+        ]
+      ],
+      "basis": "Continuous subscribed ILOE months (integer 0..120; >=12 required for benefit)"
+    },
+    "involuntaryTerminationField": {
+      "field": "involuntaryTermination",
+      "outputId": "monthlyBenefitAed",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "false",
+        0
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "yes",
+          null
+        ],
+        [
+          "1",
+          null
+        ]
+      ],
+      "basis": "Involuntary termination enum (true / false)"
+    },
+    "includeVatField": {
+      "field": "includeVat",
+      "outputId": "annualPremiumAed",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "false",
+        6000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "yes",
+          null
+        ],
+        [
+          "0",
+          null
+        ]
+      ],
+      "basis": "Include 5% UAE VAT on ILOE premium (true / false, default true)"
+    },
+    "claimMonthsField": {
+      "field": "claimMonths",
+      "outputId": "claimTotalBenefitAed",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "2",
+        1800000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "0",
+          null
+        ],
+        [
+          "4",
+          null
+        ],
+        [
+          "2.5",
+          null
+        ]
+      ],
+      "basis": "Claim duration in consecutive months (integer 1..3)"
+    }
+  },
+  "boundaries": {
+    "categoryABCliff": {
+      "field": "monthlyBasicSalaryAed",
+      "outputId": "annualPremiumAed",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "15999.99",
+        6300
+      ],
+      "at": [
+        "16000.00",
+        6300
+      ],
+      "after": [
+        "16000.01",
+        12600
+      ],
+      "basis": "ILOE Category A/B threshold at AED 16,000.00 basic: <=16,000.00 is Cat A (AED 63.00/yr incl. 5% VAT); >16,000.00 is Cat B (AED 126.00/yr incl. 5% VAT)"
+    },
+    "subscriptionEligibilityCliff": {
+      "field": "subscribedMonths",
+      "outputId": "monthlyBenefitAed",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "11",
+        0
+      ],
+      "at": [
+        "12",
+        900000
+      ],
+      "after": [
+        "13",
+        900000
+      ],
+      "basis": "MOHRE 12-month continuous subscription cliff: 11 months -> AED 0.00 ineligible; >=12 months -> 60% basic (AED 9,000.00/mo)"
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "slug": "ae-iloe-salary",
+  "region": "AE",
+  "modelFamily": "M18",
+  "defaultLang": "en",
+  "themeColor": "#0f766e",
+  "bgColor": "#f7f7f4",
+  "displayNameEn": "UAE Salary Split & ILOE (UAE)",
+  "displayNameZh": "阿聯酋薪資結構與 ILOE 失業險",
+  "shortName": "UAE ILOE & Salary",
+  "descriptionEn": "Calculate UAE ILOE mandatory unemployment insurance (Category A AED 63/yr & Category B AED 126/yr incl. 5% VAT), 60% basic salary benefit caps (AED 10k/20k/mo up to 3 months), 12-month eligibility cliff, and 0% PIT take-home offline.",
+  "langs": ["en", "ar", "zh-TW"],
+  "presets": {
+    "catA10k": {
+      "monthlyBasicSalaryAed": "10000.00",
+      "monthlyAllowancesAed": "4000.00",
+      "subscribedMonths": "12",
+      "involuntaryTermination": "true",
+      "includeVat": "true",
+      "claimMonths": "3"
+    },
+    "catABoundary": {
+      "monthlyBasicSalaryAed": "16000.00",
+      "monthlyAllowancesAed": "6000.00",
+      "subscribedMonths": "18",
+      "involuntaryTermination": "true",
+      "includeVat": "true",
+      "claimMonths": "3"
+    },
+    "catB25k": {
+      "monthlyBasicSalaryAed": "25000.00",
+      "monthlyAllowancesAed": "10000.00",
+      "subscribedMonths": "24",
+      "involuntaryTermination": "true",
+      "includeVat": "true",
+      "claimMonths": "3"
+    },
+    "catBCapped": {
+      "monthlyBasicSalaryAed": "40000.00",
+      "monthlyAllowancesAed": "15000.00",
+      "subscribedMonths": "24",
+      "involuntaryTermination": "true",
+      "includeVat": "true",
+      "claimMonths": "3"
+    }
+  },
+  "directoryNames": {
+    "en": "UAE Salary Split & ILOE (UAE)",
+    "zh-TW": "阿聯酋薪資結構與 ILOE 失業險",
+    "zh-CN": "阿联酋薪资结构与 ILOE 失业险",
+    "ja": "UAE 給与内訳・ILOE 失業保険計算",
+    "ko": "UAE 급여 구성·ILOE 실업보험 계산",
+    "es": "Salario, gratificación e ILOE (EAU)",
+    "pt": "Salário, gratificação e ILOE (EAU)",
+    "fr": "Salaire, indemnité et ILOE (Émirats)",
+    "de": "Gehalt, Abfindung & ILOE (VAE)",
+    "it": "Stipendio, liquidazione e ILOE (EAU)",
+    "ru": "Зарплата в ОАЭ, расчёт EOS и ILOE",
+    "tr": "BAE Maaş Dağılımı ve ILOE Sigortası",
+    "ar": "تفاصيل الراتب وتأمين ILOE (الإمارات)",
+    "hi": "UAE वेतन विभाजन व ILOE बीमा",
+    "bn": "UAE বেতন বিভাজন ও ILOE বিমা",
+    "id": "Rincian Gaji & ILOE (UEA)",
+    "vi": "Cơ cấu lương & bảo hiểm ILOE (UAE)",
+    "th": "โครงสร้างเงินเดือนและประกัน ILOE (UAE)"
+  },
+  "lawScopeZh": "阿聯酋強制失業保險 ILOE（聯邦第 13/2022 號法令：A 類 ≤ AED 16,000 月費 5+5% VAT＝年費 AED 63、上限 10,000；B 類 > AED 16,000 月費 10+5% VAT＝年費 AED 126、上限 20,000；滿 12 個月非自願離職享 60% 基本薪最長 3 個月）與 0% 個人所得稅實領之桌機雙欄、手機觸控與 A4 列印",
+  "taskSummaryZh": "阿聯酋 ILOE 失業險保費（含 5% VAT）與 60% 給付上限、12 個月資格門檻與 0% 所得稅實領 2026 即時試算、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（月領失業給付、年繳含稅保費、3 個月給付上限）與完整明細",
+  "phoneReasonZh": "行動裝置快速查詢阿聯酋 ILOE 分級（A/B 類）、含 5% VAT 年費、12 個月領取門檻與 60% 基本薪給付",
+  "desktopReasonZh": "桌面瀏覽器核對阿聯酋 MOHRE／ILOE 2026 官方費率、給付上限、0% PIT 實領並匯出 CSV 或列印 A4 存檔"
+}

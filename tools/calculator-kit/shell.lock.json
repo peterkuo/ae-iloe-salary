@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "ae-iloe-salary",
+  "defaultLang": "en",
+  "accent": "#0369a1",
+  "accentSoft": "#e0f2fe",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "7a09c0c43904ace6778da9fbf798f32a0003d840493d17888c8db7a205139944",
+    "site.js": "f6974f4933a4a795431e2a9a87b59cc553ff99d6a96df89ab7f2085003d8a42c",
+    "download.js": "1c139fb1163bbdaa136d014a9cf4beb9ee15f0c946fdbc9b18b4cb211b7e451b",
+    "style.css": "be266b75edf129574d532254aa5a315fb51ce6b688e0efac37a7f80d99e80e31"
+  }
+}
