@@ -101,7 +101,8 @@ const messages = {
     clearCorruptOnly: 'Clear storage only',
     resetInputsToo: 'Clear & reset inputs',
     clearFailedNotice: 'Unable to clear browser storage.',
-    retryClear: 'Retry'
+    retryClear: 'Retry',
+    shareApp: "Share this app"
   },
   ar: {
     title: 'حاسبة تأمين التعطل عن العمل ILOE والراتب في الإمارات (2026)',
@@ -203,7 +204,8 @@ const messages = {
     clearCorruptOnly: 'مسح التخزين فقط',
     resetInputsToo: 'مسح وإعادة ضبط المدخلات',
     clearFailedNotice: 'تعذّر مسح تخزين المتصفح.',
-    retryClear: 'إعادة المحاولة'
+    retryClear: 'إعادة المحاولة',
+    shareApp: "شارك هذا التطبيق"
   },
   'zh-TW': {
     title: '阿聯酋 ILOE 失業險保費與給付試算 (2026)',
@@ -305,7 +307,8 @@ const messages = {
     clearCorruptOnly: '僅清除儲存資料',
     resetInputsToo: '清除並重設欄位',
     clearFailedNotice: '無法清除瀏覽器儲存空間。',
-    retryClear: '重試'
+    retryClear: '重試',
+    shareApp: "分享這個 App"
   }
 };
 

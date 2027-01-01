@@ -10,7 +10,7 @@
   <meta property="og:title" content="UAE ILOE Unemployment Insurance &amp; Salary Calculator (2026)">
   <meta property="og:description" content="Offline calculator for UAE ILOE Category A/B premiums (incl. 5% VAT), 60% basic salary benefit caps, 12-month qualifying subscription rule, and 0% PIT net salary.">
   <title>UAE ILOE Unemployment Insurance &amp; Salary Calculator (2026)</title>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ygKk0kfOO4kMb8Lrw1f1tyJwpFjssZFhUEyEz9ff7rY=' 'sha256-t/mX3dFC9MJt6an5UaXcYtGyl2lOoE2/w++0c8irJro=' 'sha256-U7ua/l4b+vHYZNe3eYLVJKaG3QQRcmJ9ae159QWpm/A=' 'sha256-kbJT3jS6JZfoYqIceQNxvaJZbDXIPieonQOqI9PDEHU=' 'sha256-gK7pQ4QjRW2v5ARrunPPg930lBKhAq5awcgx7UW/w5E=' 'sha256-875NfoBZCqdzLl7s6szkYgzGD2pZg5wZQzkincRJ10g=' 'sha256-OloAz02OA6i6Ni3b65m8/5mw9VqgEHa+ZxH0Og3SNd4='; style-src 'sha256-KXhQ6h0KNSug+Dp0lztJlNgQnjV7/C2VsGuKj2c2qF8='; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2nZo/F03oOyroxZzVbhkbNLxnE6PJE+xiRUr5cMzcX4=' 'sha256-9iVku0P4lFBCDnj5V+HF9t7WoHzlAKorZqCH7EPxuOw=' 'sha256-U7ua/l4b+vHYZNe3eYLVJKaG3QQRcmJ9ae159QWpm/A=' 'sha256-kbJT3jS6JZfoYqIceQNxvaJZbDXIPieonQOqI9PDEHU=' 'sha256-gK7pQ4QjRW2v5ARrunPPg930lBKhAq5awcgx7UW/w5E=' 'sha256-875NfoBZCqdzLl7s6szkYgzGD2pZg5wZQzkincRJ10g=' 'sha256-IFdJlC8rsJlKsZmJvbrqfK+o6Qz1Wbw2Avsb3mZZ67w='; style-src 'sha256-KXhQ6h0KNSug+Dp0lztJlNgQnjV7/C2VsGuKj2c2qF8='; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="robots" content="noindex">
   <style>
 :root {
@@ -637,9 +637,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <p data-text="fixedVersion"></p>
-  </dialog>
+    <p class="help-share-row"><button type="button" id="helpShareApp" class="help-share-app" data-text="shareApp">Share this app</button></p>
+</dialog>
 <script>
-const RELEASE = 'v003';
+const RELEASE = 'v004';
 </script>
 <script>
 'use strict';
@@ -745,7 +746,8 @@ const messages = {
     clearCorruptOnly: 'Clear storage only',
     resetInputsToo: 'Clear & reset inputs',
     clearFailedNotice: 'Unable to clear browser storage.',
-    retryClear: 'Retry'
+    retryClear: 'Retry',
+    shareApp: "Share this app"
   },
   ar: {
     title: 'حاسبة تأمين التعطل عن العمل ILOE والراتب في الإمارات (2026)',
@@ -847,7 +849,8 @@ const messages = {
     clearCorruptOnly: 'مسح التخزين فقط',
     resetInputsToo: 'مسح وإعادة ضبط المدخلات',
     clearFailedNotice: 'تعذّر مسح تخزين المتصفح.',
-    retryClear: 'إعادة المحاولة'
+    retryClear: 'إعادة المحاولة',
+    shareApp: "شارك هذا التطبيق"
   },
   'zh-TW': {
     title: '阿聯酋 ILOE 失業險保費與給付試算 (2026)',
@@ -949,7 +952,8 @@ const messages = {
     clearCorruptOnly: '僅清除儲存資料',
     resetInputsToo: '清除並重設欄位',
     clearFailedNotice: '無法清除瀏覽器儲存空間。',
-    retryClear: '重試'
+    retryClear: '重試',
+    shareApp: "分享這個 App"
   }
 };
 
@@ -8549,6 +8553,20 @@ function mountCalculatorWorkbench(config) {
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+})();
+
+;(() => {
+  const b = typeof document !== 'undefined' && document.getElementById('helpShareApp');
+  if (!b || b.dataset.boundShareApp) return;
+  b.dataset.boundShareApp = '1';
+  b.addEventListener('click', async () => {
+    const u = (location.protocol === 'http:' || location.protocol === 'https:') ? (location.origin + location.pathname) : location.href;
+    const title = document.title || '';
+    try {
+      if (navigator.share) { await navigator.share({ title, url: u }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(u); } catch { window.prompt('URL', u); }
+  });
 })();
 </script>
 </body>
